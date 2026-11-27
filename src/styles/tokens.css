@@ -1,0 +1,136 @@
+/* ============================================================
+ *  ATSA — Design tokens & dasar
+ *  Palet hijau hutan, aksen lime, kartu lembut.
+ *  File lain di folder ini hanya boleh memakai variabel di sini.
+ * ============================================================ */
+
+/* ---------- Token & dasar ---------- */
+:root {
+  --bg: #f3f7f0;
+  --bg-deep: #e7efe1;
+  --surface: #ffffff;
+  --surface-2: #f4f8f1;
+  --surface-3: #eaf2e5;
+  --ink: #0b2418;
+  --ink-soft: #243b2e;
+  --muted: #5c7467;
+  --line: #e2ebe0;
+  --line-strong: #d3e0d0;
+
+  --brand: #0f7a43;
+  --brand-600: #0b6034;
+  --brand-700: #084a29;
+  --brand-900: #062b1a;
+  --brand-soft: #e7f4ec;
+
+  --lime: #c8f169;
+  --lime-2: #e6fbc0;
+  --lime-ink: #17300a;
+
+  --danger: #d6504a;
+  --danger-soft: #fdeceb;
+
+  --radius-xl: 30px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --shadow-sm: 0 1px 2px rgba(9, 39, 24, .05);
+  --shadow-card: 0 1px 2px rgba(9, 39, 24, .04), 0 14px 34px -18px rgba(9, 39, 24, .22);
+  --shadow-float: 0 18px 44px -14px rgba(9, 39, 24, .34);
+
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #07120c;
+  --bg-deep: #050d08;
+  --surface: #0e2016;
+  --surface-2: #12281b;
+  --surface-3: #173121;
+  --ink: #e9f4ec;
+  --ink-soft: #cfe2d6;
+  --muted: #97b2a2;
+  --line: #1e3728;
+  --line-strong: #284634;
+
+  --brand: #3fd383;
+  --brand-600: #34b870;
+  --brand-700: #2a9a5e;
+  --brand-900: #0a2416;
+  --brand-soft: #102c1d;
+
+  --lime: #c8f169;
+  --lime-2: #1c3a24;
+  --lime-ink: #10240a;
+
+  --danger: #ff7d75;
+  --danger-soft: #2a1514;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 36px -20px rgba(0, 0, 0, .8);
+  --shadow-float: 0 18px 44px -14px rgba(0, 0, 0, .75);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { min-height: 100%; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(900px 600px at 8% -10%, rgba(200, 241, 105, .28), transparent 60%),
+    radial-gradient(700px 500px at 100% 0%, rgba(15, 122, 67, .18), transparent 55%),
+    radial-gradient(800px 700px at 50% 120%, rgba(15, 122, 67, .16), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(900px 600px at 8% -10%, rgba(200, 241, 105, .10), transparent 60%),
+    radial-gradient(700px 500px at 100% 0%, rgba(63, 211, 131, .12), transparent 55%),
+    radial-gradient(800px 700px at 50% 120%, rgba(63, 211, 131, .10), transparent 60%);
+}
+
+h1, h2, h3, .display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+}
+
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+img { max-width: 100%; display: block; }
+small { display: block; font-size: .82rem; color: var(--muted); }
+code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--lime); color: var(--lime-ink); }
+

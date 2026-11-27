@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ATSA">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12663e"/>
+      <stop offset="1" stop-color="#062b1a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#1f8a52" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#0a3520" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#c8f169" stroke-opacity="0.14" stroke-width="2"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#c8f169" stroke-opacity="0.1" stroke-width="2"/>
+  <g transform="translate(70 70) scale(15.5)" fill="none" stroke="#c8f169" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+    <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/>
+    <path d="m14 16-3 3 3 3"/>
+    <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+    <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+    <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+  </g>
+</svg>

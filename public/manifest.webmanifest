@@ -1,0 +1,27 @@
+{
+  "name": "ATSA — AI Trash Sorting Assistant",
+  "short_name": "ATSA",
+  "description": "Kenali jenis sampah dan cara membuangnya hanya dari satu foto, dengan bantuan AI computer vision.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f7f0",
+  "theme_color": "#0b3d2a",
+  "lang": "id",
+  "categories": ["education", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
