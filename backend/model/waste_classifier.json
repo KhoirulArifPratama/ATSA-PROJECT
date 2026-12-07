@@ -1,0 +1,391 @@
+{
+  "name": "atsa-mobilenetv3-waste",
+  "version": "1.0.0",
+  "framework": "onnxruntime",
+  "arch": "mobilenet_v3_small",
+  "quantization": "fp32",
+  "description": "MobileNetV3 hasil transfer learning pada dataset sampah 12 kelas, dipetakan ke 6 kategori ATSA.",
+  "input_size": 160,
+  "resize_size": 182,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "classes": [
+    "b3",
+    "kaca",
+    "kertas",
+    "logam",
+    "organik",
+    "plastik"
+  ],
+  "dataset": "NeoAivara/Waste_Classification_data (Hugging Face)",
+  "license_note": "Dilatih untuk keperluan akademik. Dataset berasal dari Garbage Classification Dataset; cek lisensi sumber sebelum penggunaan komersial.",
+  "created_at": "2026-12-07",
+  "training": {
+    "best_epoch": 11,
+    "best_val_accuracy": 0.9493,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.9381,
+        "train_accuracy": 0.775,
+        "val_loss": 0.7662,
+        "val_accuracy": 0.8732,
+        "lr": 0.0002962391868272735,
+        "elapsed_seconds": 340.1
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.7195,
+        "train_accuracy": 0.8902,
+        "val_loss": 0.6702,
+        "val_accuracy": 0.9212,
+        "lr": 0.0002851453301853628,
+        "elapsed_seconds": 609.1
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.6472,
+        "train_accuracy": 0.9259,
+        "val_loss": 0.6791,
+        "val_accuracy": 0.9159,
+        "lr": 0.00026727472237020447,
+        "elapsed_seconds": 891.5
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.6054,
+        "train_accuracy": 0.9458,
+        "val_loss": 0.6412,
+        "val_accuracy": 0.9332,
+        "lr": 0.00024352347027881003,
+        "elapsed_seconds": 1136.4
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.5838,
+        "train_accuracy": 0.9553,
+        "val_loss": 0.615,
+        "val_accuracy": 0.9453,
+        "lr": 0.0002150825608676337,
+        "elapsed_seconds": 1366.4
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.5573,
+        "train_accuracy": 0.9701,
+        "val_loss": 0.6151,
+        "val_accuracy": 0.9372,
+        "lr": 0.00018337814009344714,
+        "elapsed_seconds": 1598.0
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.542,
+        "train_accuracy": 0.9782,
+        "val_loss": 0.6296,
+        "val_accuracy": 0.9359,
+        "lr": 0.00015,
+        "elapsed_seconds": 1807.5
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.5338,
+        "train_accuracy": 0.9812,
+        "val_loss": 0.5944,
+        "val_accuracy": 0.9479,
+        "lr": 0.00011662185990655284,
+        "elapsed_seconds": 1957.3
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.5288,
+        "train_accuracy": 0.9839,
+        "val_loss": 0.5974,
+        "val_accuracy": 0.9439,
+        "lr": 8.49174391323663e-05,
+        "elapsed_seconds": 2116.2
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.5174,
+        "train_accuracy": 0.9887,
+        "val_loss": 0.5923,
+        "val_accuracy": 0.9479,
+        "lr": 5.647652972118998e-05,
+        "elapsed_seconds": 2278.9
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.5146,
+        "train_accuracy": 0.9899,
+        "val_loss": 0.5902,
+        "val_accuracy": 0.9493,
+        "lr": 3.272527762979558e-05,
+        "elapsed_seconds": 2444.9
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.5086,
+        "train_accuracy": 0.9925,
+        "val_loss": 0.5922,
+        "val_accuracy": 0.9493,
+        "lr": 1.4854669814637144e-05,
+        "elapsed_seconds": 2607.2
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.5062,
+        "train_accuracy": 0.993,
+        "val_loss": 0.5892,
+        "val_accuracy": 0.9479,
+        "lr": 3.76081317272644e-06,
+        "elapsed_seconds": 2779.9
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.5073,
+        "train_accuracy": 0.9927,
+        "val_loss": 0.5882,
+        "val_accuracy": 0.9479,
+        "lr": 0.0,
+        "elapsed_seconds": 2946.1
+      }
+    ]
+  },
+  "metrics": {
+    "accuracy": 0.9479,
+    "classes": [
+      "b3",
+      "kaca",
+      "kertas",
+      "logam",
+      "organik",
+      "plastik"
+    ],
+    "classification_report": {
+      "b3": {
+        "precision": 0.9494949494949495,
+        "recall": 1.0,
+        "f1-score": 0.9740932642487047,
+        "support": 94.0
+      },
+      "kaca": {
+        "precision": 0.9540816326530612,
+        "recall": 0.9303482587064676,
+        "f1-score": 0.9420654911838791,
+        "support": 201.0
+      },
+      "kertas": {
+        "precision": 0.9791666666666666,
+        "recall": 0.9690721649484536,
+        "f1-score": 0.9740932642487047,
+        "support": 194.0
+      },
+      "logam": {
+        "precision": 0.875,
+        "recall": 0.9210526315789473,
+        "f1-score": 0.8974358974358975,
+        "support": 76.0
+      },
+      "organik": {
+        "precision": 0.9607843137254902,
+        "recall": 1.0,
+        "f1-score": 0.98,
+        "support": 98.0
+      },
+      "plastik": {
+        "precision": 0.9125,
+        "recall": 0.8488372093023255,
+        "f1-score": 0.8795180722891566,
+        "support": 86.0
+      },
+      "accuracy": 0.9479305740987984,
+      "macro avg": {
+        "precision": 0.9385045937566945,
+        "recall": 0.9448850440893657,
+        "f1-score": 0.9412009982343905,
+        "support": 749.0
+      },
+      "weighted avg": {
+        "precision": 0.9480816148120453,
+        "recall": 0.9479305740987984,
+        "f1-score": 0.9476337867204034,
+        "support": 749.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        94,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        187,
+        1,
+        6,
+        3,
+        4
+      ],
+      [
+        1,
+        1,
+        188,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        3,
+        70,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        98,
+        0
+      ],
+      [
+        3,
+        8,
+        0,
+        2,
+        0,
+        73
+      ]
+    ],
+    "test_size": 749,
+    "elapsed_seconds": 6.5
+  },
+  "metrics_fp32": {
+    "accuracy": 0.9479,
+    "classes": [
+      "b3",
+      "kaca",
+      "kertas",
+      "logam",
+      "organik",
+      "plastik"
+    ],
+    "classification_report": {
+      "b3": {
+        "precision": 0.9494949494949495,
+        "recall": 1.0,
+        "f1-score": 0.9740932642487047,
+        "support": 94.0
+      },
+      "kaca": {
+        "precision": 0.9540816326530612,
+        "recall": 0.9303482587064676,
+        "f1-score": 0.9420654911838791,
+        "support": 201.0
+      },
+      "kertas": {
+        "precision": 0.9791666666666666,
+        "recall": 0.9690721649484536,
+        "f1-score": 0.9740932642487047,
+        "support": 194.0
+      },
+      "logam": {
+        "precision": 0.875,
+        "recall": 0.9210526315789473,
+        "f1-score": 0.8974358974358975,
+        "support": 76.0
+      },
+      "organik": {
+        "precision": 0.9607843137254902,
+        "recall": 1.0,
+        "f1-score": 0.98,
+        "support": 98.0
+      },
+      "plastik": {
+        "precision": 0.9125,
+        "recall": 0.8488372093023255,
+        "f1-score": 0.8795180722891566,
+        "support": 86.0
+      },
+      "accuracy": 0.9479305740987984,
+      "macro avg": {
+        "precision": 0.9385045937566945,
+        "recall": 0.9448850440893657,
+        "f1-score": 0.9412009982343905,
+        "support": 749.0
+      },
+      "weighted avg": {
+        "precision": 0.9480816148120453,
+        "recall": 0.9479305740987984,
+        "f1-score": 0.9476337867204034,
+        "support": 749.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        94,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        187,
+        1,
+        6,
+        3,
+        4
+      ],
+      [
+        1,
+        1,
+        188,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        3,
+        70,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        98,
+        0
+      ],
+      [
+        3,
+        8,
+        0,
+        2,
+        0,
+        73
+      ]
+    ],
+    "test_size": 749,
+    "elapsed_seconds": 6.5
+  }
+}

@@ -1,4 +1,5 @@
 import { getApiConfig } from "@/config/api.config";
+import { getDeviceId } from "@/core/device-id";
 
 /**
  * Klien HTTP tipis untuk backend ATSA.
@@ -28,11 +29,25 @@ async function request(path, options = {}) {
   try {
     const response = await fetch(buildUrl(path), {
       ...options,
+      headers: {
+        ...(options.headers || {}),
+        /* Identitas perangkat anonim (tanpa login). */
+        "X-Device-Id": getDeviceId(),
+      },
       signal: controller.signal,
     });
 
     if (!response.ok) {
-      throw new Error(`Backend membalas ${response.status}. Coba lagi sebentar.`);
+      let message = `Backend membalas ${response.status}. Coba lagi sebentar.`;
+      try {
+        const payload = await response.json();
+        const detail = payload?.detail;
+        if (typeof detail === "string") message = detail;
+        else if (detail?.message) message = detail.message;
+      } catch {
+        /* respons bukan JSON; pakai pesan umum */
+      }
+      throw new Error(message);
     }
 
     const type = response.headers.get("content-type") || "";
@@ -56,6 +71,10 @@ async function request(path, options = {}) {
 export const apiClient = {
   get(path) {
     return request(path, { method: "GET" });
+  },
+
+  delete(path) {
+    return request(path, { method: "DELETE" });
   },
 
   postJson(path, payload) {

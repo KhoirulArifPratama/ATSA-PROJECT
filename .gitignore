@@ -1,10 +1,46 @@
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+
+# Environment & secrets (contoh boleh di-commit, isian asli tidak)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.production.example
+
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Logs
 *.log
+
+# OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+backend/venv/
+backend/.venv/
+
+# Artefak training (dataset & checkpoint besar, tidak perlu di-commit)
+backend/training/data/
+backend/training/checkpoints/
+backend/training/*.log
+backend/model/*_fp32.onnx
+backend/model/*_int8.onnx
+
+# Database lokal
+*.sqlite3

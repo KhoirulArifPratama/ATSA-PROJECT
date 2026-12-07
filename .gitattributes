@@ -1,0 +1,10 @@
+* text=auto
+
+# Skrip shell harus LF agar berjalan di Docker/Linux.
+*.sh text eol=lf
+backend/entrypoint.sh text eol=lf
+
+# File konfigurasi deploy juga LF.
+*.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf

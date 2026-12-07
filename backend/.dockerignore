@@ -1,0 +1,17 @@
+.env
+.env.*
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+alembic/versions/__pycache__/
+training/
+model/*_fp32.onnx
+model/*_int8.onnx
+.git/
+.gitignore
+*.md
+!README.md

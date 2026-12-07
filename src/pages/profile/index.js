@@ -8,6 +8,7 @@ import { navigate } from "@/core/navigation";
 import { clearScanFile, setLastResult } from "@/core/scan-state";
 import { appInfo } from "@/data/app.data";
 import { checkHealth } from "@/services/classification.service";
+import { clearRemoteData, resetDeviceId } from "@/services/device.service";
 import {
   clearHistory,
   getLevelInfo,
@@ -244,17 +245,40 @@ const profilePage = {
     });
 
     /* ---------- Hapus data ---------- */
-    $("#wipe", root).addEventListener("click", () => {
+    $("#wipe", root).addEventListener("click", async () => {
       const ok = window.confirm(
         "Hapus semua riwayat, poin, dan nama? Tindakan ini tidak bisa dibatalkan.",
       );
       if (!ok) return;
 
+      const button = $("#wipe", root);
+      button.disabled = true;
+
+      let remoteOk = false;
+      try {
+        await clearRemoteData();
+        remoteOk = true;
+      } catch {
+        remoteOk = false;
+      }
+
       clearProfile();
       clearHistory();
       clearScanFile();
       setLastResult(null);
-      toast("Data berhasil dihapus.");
+
+      /* ID perangkat diganti hanya bila data server sudah benar-benar
+         terhapus, supaya data yatim tidak tertinggal. */
+      if (remoteOk) resetDeviceId();
+
+      toast(
+        remoteOk
+          ? "Data lokal dan data server berhasil dihapus."
+          : "Data lokal dihapus. Data server belum terhapus karena backend tidak terhubung.",
+        remoteOk ? "success" : "error",
+      );
+
+      button.disabled = false;
       navigate("home");
     });
   },

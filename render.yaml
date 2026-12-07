@@ -1,0 +1,35 @@
+databases:
+  - name: atsa-db
+    databaseName: atsa_db
+    user: atsa
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: atsa-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh entrypoint.sh
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: atsa-db
+          property: connectionString
+      - key: ENVIRONMENT
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: CORS_ORIGINS
+        sync: false
+      - key: RUN_MIGRATIONS
+        value: "true"
+      - key: RUN_SEED
+        value: "true"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"

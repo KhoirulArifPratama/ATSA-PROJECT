@@ -1,0 +1,13 @@
+# Konfigurasi deploy Netlify untuk frontend Vite.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Aplikasi memakai routing internal, jadi semua path diarahkan ke index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

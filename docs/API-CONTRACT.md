@@ -1,170 +1,250 @@
 # Kontrak API — ATSA
 
-Dokumen ini untuk **teman backend / AI**. Frontend sudah selesai dan hanya menunggu endpoint ini.
-Semua konfigurasi ada di **`js/api.js`** (tidak perlu menyentuh file lain).
+Dokumen ini menjelaskan API backend yang dipakai frontend ATSA.
+Implementasinya ada di folder `backend/` (FastAPI + PostgreSQL).
+
+- Base URL lokal: `http://localhost:8000`
+- Dokumentasi interaktif: `/docs`
+- Semua respons JSON memakai UTF-8.
+- Tanpa login. Identitas pengguna adalah **perangkat**, lewat header
+  `X-Device-Id` (string 8–64 karakter). Nilai ini **bukan autentikasi**,
+  hanya pemisah data antar perangkat.
+
+## Ringkasan endpoint
+
+| Metode | Endpoint          | Wajib `X-Device-Id` | Keterangan |
+|--------|-------------------|:-------------------:|------------|
+| POST   | `/api/classify`   | tidak*              | Klasifikasi foto |
+| POST   | `/api/feedback`   | ya                  | Koreksi hasil AI |
+| GET    | `/api/history`    | ya                  | Riwayat scan perangkat |
+| DELETE | `/api/history`    | ya                  | Hapus data scan perangkat |
+| GET    | `/api/health`     | tidak               | Cek koneksi |
+| GET    | `/api/v1/db-health` | tidak             | Cek koneksi database |
+
+\* Tanpa `X-Device-Id`, klasifikasi tetap berjalan tetapi **tidak disimpan**
+(`"persisted": false`, `"scan_id": null`).
 
 ---
 
-## 1. Konfigurasi di frontend
+## 1. `POST /api/classify`
 
-Buka `js/api.js`, bagian `DEFAULTS`:
+**Request** — `multipart/form-data`
 
-```js
-baseUrl: "",              // isi "http://localhost:8000" atau "https://api.atsa.id"
-mock: true,               // ubah ke false setelah backend siap
-minConfidence: 0.7,       // di bawah ini UI menampilkan "AI kurang yakin"
-timeoutMs: 15000,
-endpoints: {
-  classify: "/api/classify",
-  history:  "/api/history",
-  feedback: "/api/feedback",
-  health:   "/api/health",
-},
-```
-
-Bisa juga diubah dari UI: **Profil → Pengaturan pengembang**.
-
-> Jika `baseUrl` kosong, frontend otomatis memakai mode demo (hasil contoh), walaupun `mock` dimatikan.
-
----
-
-## 2. `POST /api/classify` — wajib
-
-Menerima foto dan mengembalikan hasil klasifikasi.
-
-**Request**
-
-```
-POST {baseUrl}/api/classify
-Content-Type: multipart/form-data
-field: image   (file JPG/PNG/WebP)
-```
+| Field | Tipe | Wajib | Keterangan |
+|-------|------|:-----:|------------|
+| `image` | file | ya | JPG/PNG/WebP, maks 15 MB |
+| `device_id` | string | tidak | Alternatif header `X-Device-Id` |
 
 **Response sukses — `200 OK`**
 
 ```json
 {
   "label": "plastik",
-  "confidence": 0.95,
-  "tips": "Bilas botol, lepaskan tutup, lalu pipihkan sebelum disetor.",
-  "scan_id": "scan_20261127_001"
+  "confidence": 0.93,
+  "tips": "Kosongkan isi kemasan, bilas jika diperlukan, ...",
+  "scan_id": "0f1c2f7e-...",
+  "status": "success",
+  "model": "atsa-mobilenetv3-waste",
+  "latency_ms": 57,
+  "persisted": true,
+  "warning": null,
+  "category": {
+    "label": "plastik",
+    "code": "PLASTIC",
+    "name": "Plastik",
+    "bin_color": "Kuning",
+    "bin_type": "Anorganik",
+    "examples": "Botol plastik, kemasan makanan, gelas plastik",
+    "how_to_sort": "Kosongkan isi kemasan, ...",
+    "fun_fact": "Botol plastik tertentu dapat didaur ulang ...",
+    "color_hex": "#EAB308"
+  },
+  "top_predictions": [
+    { "label": "plastik", "confidence": 0.93 },
+    { "label": "kertas", "confidence": 0.05 },
+    { "label": "logam", "confidence": 0.02 }
+  ]
 }
 ```
 
-| Field        | Tipe            | Wajib | Keterangan |
-|--------------|-----------------|:-----:|------------|
-| `label`      | string          | ya    | Salah satu: `organik`, `plastik`, `kertas`, `kaca`, `logam`, `b3` |
-| `confidence` | number          | ya    | `0..1` **atau** `0..100` (keduanya diterima) |
-| `tips`       | string / array  | tidak | Kalau ada, ditampilkan sebagai langkah pertama "Cara memilah" |
-| `scan_id`    | string          | tidak | Dipakai untuk feedback koreksi |
+- `label` selalu salah satu dari: `organik`, `plastik`, `kertas`, `kaca`,
+  `logam`, `b3`.
+- `confidence` bernilai `0..1`.
+- `status` = `success` atau `low_confidence` (di bawah `MIN_CONFIDENCE`).
+- `persisted` = `false` bila perangkat tidak dikenal atau database gagal.
 
-**Response gagal**
+**Error**
 
-```json
-{ "error": "Format gambar tidak didukung" }
-```
+| Status | `detail.code` | Arti |
+|--------|---------------|------|
+| 400 | `EMPTY_FILE` | Berkas kosong |
+| 400 | `UNSUPPORTED_FILE` | Bukan gambar |
+| 400 | `INVALID_IMAGE` | Gambar rusak |
+| 400 | `UNSUPPORTED_FORMAT` | Bukan JPG/PNG/WebP |
+| 400 | `IMAGE_TOO_SMALL` | Resolusi < 16 px |
+| 413 | `FILE_TOO_LARGE` | Melebihi batas ukuran |
+| 429 | `RATE_LIMITED` | Terlalu banyak request |
+| 503 | `DATABASE_UNAVAILABLE` | Database mati (endpoint lain) |
 
-Frontend menampilkan pesan error umum + tombol coba lagi. Status non-2xx dianggap gagal.
-
-### Label yang dikenali
-
-`organik` · `plastik` · `kertas` · `kaca` · `logam` · `b3`
-
-Alias otomatis yang juga diterima (Inggris/varian model):
-`plastic`, `paper`, `cardboard`, `glass`, `metal`, `aluminium`, `organic`, `hazardous`, `battery`, dll. — lihat `LABEL_ALIASES` di `js/api.js`.
-
-Jika label tidak dikenal, UI menampilkan layar "AI kurang yakin" dengan pesan bahwa kategori belum terdaftar.
-
-### Contoh `curl`
+**Contoh**
 
 ```bash
 curl -X POST http://localhost:8000/api/classify \
+  -H "X-Device-Id: 6f1c0f7a-..." \
   -F "image=@botol.jpg"
 ```
 
-### Contoh stub FastAPI
-
-```python
-from fastapi import FastAPI, UploadFile, File
-from fastapi.middleware.cors import CORSMiddleware
-
-app = FastAPI()
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # produksi: batasi ke domain frontend
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-@app.post("/api/classify")
-async def classify(image: UploadFile = File(...)):
-    # TODO: preprocess -> model.predict(image) -> mapping label
-    return {
-        "label": "plastik",
-        "confidence": 0.95,
-        "tips": "Bilas botol, lepaskan tutup, lalu pipihkan.",
-        "scan_id": "scan_001",
-    }
-```
-
 ---
 
-## 3. `GET /api/health` — opsional, disarankan
+## 2. `POST /api/feedback`
 
-Dipakai tombol **Uji koneksi** di Profil.
-
-```json
-{ "status": "ok", "model": "efficientnet-b0", "version": "1.0.0" }
-```
-
-Cukup balas `200` dengan JSON apa pun.
-
----
-
-## 4. `POST /api/feedback` — opsional
-
-Untuk mengumpulkan koreksi pengguna (bagus untuk retraining model).
+Header `X-Device-Id` wajib. Scan harus milik perangkat tersebut.
 
 ```json
 {
-  "scan_id": "scan_20261127_001",
-  "correct_label": "kertas"
+  "scan_id": "0f1c2f7e-...",
+  "correct_label": "kertas",
+  "note": "opsional"
 }
 ```
 
-Balasan bebas, misalnya `{ "ok": true }`.
+`correct_label` opsional bila mengirim `is_correct`:
+
+```json
+{ "scan_id": "0f1c2f7e-...", "is_correct": true }
+```
+
+**Response**
+
+```json
+{
+  "ok": true,
+  "scan_id": "0f1c2f7e-...",
+  "is_correct": false,
+  "corrected_label": "kertas"
+}
+```
+
+| Status | Arti |
+|--------|------|
+| 400 | `DEVICE_ID_REQUIRED` |
+| 404 | `SCAN_NOT_FOUND` (tidak ada / bukan milik perangkat) |
+| 422 | Label tidak dikenal / payload tidak valid |
 
 ---
 
-## 5. `GET /api/history` — opsional
+## 3. `GET /api/history`
 
-Saat ini riwayat disimpan di `localStorage` perangkat, jadi endpoint ini belum dipakai UI.
-Disiapkan kalau nanti riwayat ingin disimpan di server.
+Header `X-Device-Id` wajib (atau query `?device_id=`).
+
+Query opsional: `limit` (1–100, default 20).
+
+**Response — array**
 
 ```json
 [
-  { "scan_id": "scan_001", "label": "plastik", "confidence": 0.95, "created_at": "2026-11-27T08:00:00Z" }
+  {
+    "scan_id": "0f1c2f7e-...",
+    "label": "plastik",
+    "confidence": 0.93,
+    "status": "success",
+    "created_at": "2026-12-07T10:41:50+07:00"
+  }
 ]
 ```
 
 ---
 
-## 6. Hal teknis yang perlu diperhatikan
+## 4. `DELETE /api/history`
 
-1. **CORS** — frontend biasanya dibuka dari `http://localhost:8000` (atau `127.0.0.1`). Izinkan origin tersebut.
-2. **Ukuran upload** — frontend membatasi foto maksimal 15 MB.
-3. **Waktu proses** — frontend menunggu maksimal 15 detik (`timeoutMs`). Kalau model lambat, naikkan nilainya.
-4. **Format gambar** — JPG/PNG/WebP. Kamera mengirim JPEG.
-5. **HTTPS untuk kamera** — kamera live butuh `localhost` atau HTTPS. Kalau dibuka lewat `http://IP-LAN`, frontend otomatis memakai kamera bawaan perangkat (file input).
-6. **Jangan set header `Content-Type`** saat upload multipart dari frontend — browser mengisi boundary otomatis. (Sudah diurus di `js/api.js`.)
-7. **Nilai confidence** — kirim `0..1` (disarankan) atau `0..100`; keduanya dinormalisasi.
+Header `X-Device-Id` wajib. Menghapus seluruh scan + statistik perangkat.
+
+**Response**
+
+```json
+{ "ok": true, "deleted_scans": 12 }
+```
 
 ---
 
-## 7. Cara mengetes tanpa backend
+## 5. `GET /api/health`
 
-1. Buka aplikasi dengan `?demo=plastik`, `?demo=low`, atau `?demo=error`.
-2. Atau gunakan **Profil → Pengaturan pengembang** untuk mengisi URL dan mematikan mode demo.
-3. Setelah backend jalan, cek **Profil → Uji koneksi** sampai muncul "Backend merespons dalam … ms".
+Tidak butuh device id. Dipakai tombol "Uji koneksi".
 
-Kalau ada perubahan bentuk respons, cukup sesuaikan fungsi `normalize()` di `js/api.js` — UI tidak perlu diubah.
+```json
+{
+  "status": "ok",
+  "service": "ATSA Backend API",
+  "version": "1.0.0",
+  "environment": "production",
+  "model": "atsa-mobilenetv3-waste",
+  "model_version": "1.0.0",
+  "model_framework": "onnxruntime",
+  "model_ready": true,
+  "database": "connected",
+  "database_name": "atsa_db",
+  "formats": ["JPEG", "PNG", "WEBP"],
+  "message": "ATSA Backend is running"
+}
+```
+
+`database` bisa bernilai `unavailable`; status HTTP tetap `200` supaya UI
+bisa membedakan "server hidup tapi DB bermasalah".
+
+---
+
+## 6. Rate limit
+
+Default: **60 request / 60 detik per IP** (bisa diubah lewat env).
+Health check dan `/docs` tidak dihitung.
+
+Header respons:
+
+```
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 59
+```
+
+Saat melewati batas: `429` + `Retry-After`.
+
+> Rate limit disimpan di memori proses. Cukup untuk satu instance.
+> Untuk banyak instance, pasang rate limit di reverse proxy/Redis.
+
+---
+
+## 7. Format label
+
+| Label frontend | Kode DB | Nama |
+|----------------|---------|------|
+| `organik` | `ORGANIC` | Organik |
+| `plastik` | `PLASTIC` | Plastik |
+| `kertas` | `PAPER` | Kertas |
+| `kaca` | `GLASS` | Kaca |
+| `logam` | `METAL` | Logam |
+| `b3` | `B3` | B3 / Berbahaya |
+
+Alias Inggris juga diterima untuk feedback: `plastic`, `paper`, `cardboard`,
+`glass`, `metal`, `aluminium`, `organic`, `hazardous`, `battery`, dll.
+
+---
+
+## 8. Konfigurasi frontend
+
+Semua alamat berasal dari `.env` (lihat `.env.example`):
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+VITE_USE_MOCK=false
+VITE_MIN_CONFIDENCE=0.7
+VITE_API_TIMEOUT_MS=15000
+VITE_API_CLASSIFY_PATH=/api/classify
+VITE_API_HEALTH_PATH=/api/health
+VITE_API_FEEDBACK_PATH=/api/feedback
+VITE_API_HISTORY_PATH=/api/history
+```
+
+`X-Device-Id` dibuat otomatis oleh frontend (`src/core/device-id.js`) dan
+disimpan di localStorage. Tombol **Hapus semua data** menghapus data lokal
+sekaligus data scan perangkat di server.
+
+Untuk deploy, lihat [`DEPLOYMENT.md`](../DEPLOYMENT.md).
