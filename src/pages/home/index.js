@@ -58,7 +58,7 @@ const homePage = {
               <small>AI Trash Sorting</small>
             </span>
           </div>
-          <button class="icon-btn" data-go="profile" aria-label="Buka profil">${icon("user")}</button>
+          <button class="icon-btn" data-go="profile" aria-label="Buka pengaturan">${icon("settings")}</button>
         </header>
 
         <p class="greet" id="greet">${greeting}, ${escapeHtml(displayName())}</p>

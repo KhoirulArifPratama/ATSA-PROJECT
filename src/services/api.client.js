@@ -15,7 +15,7 @@ function buildUrl(path) {
   const base = String(getApiConfig().baseUrl || "").replace(/\/+$/, "");
   if (!base) {
     throw new Error(
-      "Alamat backend belum diisi. Buka Profil › Pengaturan pengembang.",
+      "Alamat backend belum diisi. Buka Pengaturan untuk mengisi alamat API.",
     );
   }
   return base + path;

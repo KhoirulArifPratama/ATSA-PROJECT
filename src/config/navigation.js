@@ -9,7 +9,7 @@ export const navItems = Object.freeze([
   { route: "guide", label: "Panduan", icon: "book" },
   { route: "source", label: "Pindai", icon: "camera", fab: true },
   { route: "history", label: "Riwayat", icon: "clock" },
-  { route: "profile", label: "Profil", icon: "user" },
+  { route: "profile", label: "Pengaturan", icon: "settings" },
 ]);
 
 export function isTabRoute(route) {

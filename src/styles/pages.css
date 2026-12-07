@@ -73,20 +73,6 @@
 .legend s { width: 8px; height: 8px; border-radius: 50%; text-decoration: none; }
 
 .profile-card { display: flex; align-items: center; gap: 14px; }
-.avatar {
-  width: 60px;
-  height: 60px;
-  flex: none;
-  border-radius: 20px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(150deg, #14724a, #062b1a);
-  color: var(--lime);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 800;
-  box-shadow: 0 10px 22px -12px rgba(15, 122, 67, .8);
-}
 .profile-fields { flex: 1; min-width: 0; }
 .profile-fields label { font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .profile-fields input {

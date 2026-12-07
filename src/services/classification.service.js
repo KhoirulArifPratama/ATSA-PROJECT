@@ -173,7 +173,7 @@ export async function fetchRemoteHistory() {
   return apiClient.get(getApiConfig().endpoints.history);
 }
 
-/** Cek koneksi backend — dipakai tombol "Uji koneksi" di Profil. */
+/** Cek koneksi backend — dipakai tombol "Uji koneksi" di Pengaturan. */
 export async function checkHealth() {
   if (isMockMode()) {
     return {

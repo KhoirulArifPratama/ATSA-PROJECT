@@ -16,7 +16,6 @@ import {
 } from "@/services/history.service";
 import {
   clearProfile,
-  displayName,
   getHaptic,
   getName,
   haptic,
@@ -27,17 +26,12 @@ import { isDarkTheme, toggleTheme } from "@/services/theme.service";
 import { toast } from "@/ui/toast";
 import { icon } from "@/ui/icons";
 
-function initial(name) {
-  return (name || "Sahabat Bumi").trim().charAt(0).toUpperCase() || "S";
-}
-
-/** Perbarui semua nilai dinamis pada layar profil. */
+/** Perbarui semua nilai dinamis pada layar pengaturan. */
 function syncProfile(root) {
   const name = getName();
   const stats = getStats();
   const levelInfo = getLevelInfo(stats);
 
-  $("#avatar", root).textContent = initial(displayName());
   $("#name-input", root).value = name;
   $("#profile-level", root).textContent =
     `${levelInfo.level.name} · ${levelInfo.points} poin eko`;
@@ -72,26 +66,25 @@ function syncProfile(root) {
 }
 
 /**
- * Layar profil: nama, tema, getaran, status AI, dan pengaturan pengembang.
+ * Layar pengaturan: nama panggilan, tema, getaran, status AI, dan opsi pengembang.
  */
 const profilePage = {
   id: "profile",
-  title: "Profil",
+  title: "Pengaturan",
   render() {
     return `
-      <section class="screen tab on" data-screen="profile" aria-label="Profil dan pengaturan">
+      <section class="screen tab on" data-screen="profile" aria-label="Pengaturan aplikasi">
         <header class="page-head">
           <div>
-            <p class="eyebrow">Pengaturan</p>
-            <h1>Profil</h1>
+            <p class="eyebrow">Preferensi aplikasi</p>
+            <h1>Pengaturan</h1>
           </div>
-          <span class="head-emblem">${icon("user")}</span>
+          <span class="head-emblem">${icon("settings")}</span>
         </header>
 
         <div class="card profile-card">
-          <div class="avatar" id="avatar">S</div>
           <div class="profile-fields">
-            <label for="name-input">Namamu</label>
+            <label for="name-input">Nama panggilan</label>
             <input id="name-input" maxlength="20" placeholder="Sahabat Bumi" autocomplete="off">
             <small id="profile-level">Pemula Hijau · 0 poin eko</small>
           </div>
@@ -164,7 +157,7 @@ const profilePage = {
         </div>
 
         <p class="about">
-          <b>${escapeHtml(appInfo.name)}</b> v<span id="app-version">${escapeHtml(appInfo.version)}</span> · Frontend demo.<br>
+          <b>${escapeHtml(appInfo.name)}</b> v<span id="app-version">${escapeHtml(appInfo.version)}</span><br>
           AI Trash Sorting Assistant — membantu memilah sampah dengan computer vision.
         </p>
       </section>`;
@@ -174,12 +167,10 @@ const profilePage = {
 
     syncProfile(root);
 
-    /* ---------- Nama ---------- */
+    /* ---------- Nama panggilan ---------- */
     const nameInput = $("#name-input", root);
     nameInput.addEventListener("input", (event) => {
-      const value = event.target.value.slice(0, 20);
-      setName(value);
-      $("#avatar", root).textContent = initial(displayName(value));
+      setName(event.target.value.slice(0, 20));
     });
 
     /* ---------- Tema ---------- */

@@ -3,7 +3,7 @@ import { storage } from "@/core/storage";
 
 /**
  * Konfigurasi API aktif = default dari .env + override yang disimpan
- * lewat halaman Profil (localStorage). Tidak ada URL yang ditulis
+ * lewat halaman Pengaturan (localStorage). Tidak ada URL yang ditulis
  * langsung di komponen halaman.
  */
 const STORAGE_KEY = "api";

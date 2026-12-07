@@ -13,7 +13,7 @@ export function topBar({ title, back = "home", right = null, absolute = false } 
     </header>`;
 }
 
-/** Header besar untuk tab (Panduan, Riwayat, Profil). */
+/** Header besar untuk tab (Panduan, Riwayat, Pengaturan). */
 export function pageHead({ eyebrow, title, iconName }) {
   return `
     <header class="page-head">
