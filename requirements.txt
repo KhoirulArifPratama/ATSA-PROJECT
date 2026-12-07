@@ -1,0 +1,12 @@
+# Dependensi runtime untuk deployment serverless Vercel.
+# (uvicorn & alembic tidak dipakai di serverless; migrasi sudah dijalankan.)
+fastapi==0.165.2
+SQLAlchemy==2.1.10
+python-dotenv==1.2.4
+python-multipart==0.0.34
+Pillow==13.0.0
+numpy==2.5.4
+onnxruntime==1.32.0
+# Driver PostgreSQL murni Python: menghemat ±12 MB dibanding psycopg2-binary.
+pg8000==1.31.8
+certifi==2026.11.20

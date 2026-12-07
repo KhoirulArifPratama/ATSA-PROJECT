@@ -7,6 +7,38 @@ Ada tiga cara. Paling mudah: **Render (backend + database) + Netlify/Vercel (fro
 
 ---
 
+## Status deploy saat ini — Vercel + Neon (gratis, tanpa kartu)
+
+ATSA sudah berjalan di:
+
+| Bagian | Alamat |
+|---|---|
+| Frontend (SPA) | <https://atsa-lake.vercel.app> |
+| Backend (FastAPI serverless) | <https://atsa-lake.vercel.app/api> |
+| Health check | <https://atsa-lake.vercel.app/api/health> |
+| Database | Neon Postgres `atsa-db` (Singapore) |
+
+Arsitektur: Vite build → CDN Vercel, FastAPI dibungkus `api/index.py` sebagai
+fungsi serverless (region `sin1`, memori 1 GB), model `waste_classifier.onnx`
+ikut di bundel, driver database `pg8000` (bukan `psycopg2`) supaya bundel
+fungsi tetap di bawah batas 225 MB Vercel.
+
+Keterbatasan yang perlu diketahui:
+
+- Upload dibatasi **4,5 MB** (batas Vercel). Frontend otomatis mengecilkan foto
+  di browser sebelum dikirim (`shrinkForUpload` di `src/services/api.client.js`).
+- **Cold start** 0,8–2 detik setelah idle; request berikutnya ±0,4–1 detik.
+- Migrasi/seed **tidak** dijalankan otomatis di Vercel (tidak ada `entrypoint.sh`).
+  Jalankan sekali dari lokal: `alembic upgrade head` lalu `python -m app.seed`
+  dengan `DATABASE_URL` produksi.
+
+Redeploy: `vercel deploy --prod --yes` (atau push ke `main` bila sudah terhubung
+ke GitHub). Env yang dipakai: `DATABASE_URL`, `ENVIRONMENT`,
+`MAX_UPLOAD_BYTES`, `RATE_LIMIT_ENABLED`, `CORS_ORIGINS`,
+`VITE_API_BASE_URL`, `VITE_USE_MOCK`.
+
+---
+
 ## Opsi A — Render + Netlify (rekomendasi)
 
 ### 1. Push repo ke GitHub

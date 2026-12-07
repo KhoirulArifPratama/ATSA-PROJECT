@@ -68,6 +68,45 @@ async function request(path, options = {}) {
   }
 }
 
+/*
+ * Vercel membatasi body request 4,5 MB. Foto dari galeri ponsel sering lebih
+ * besar, jadi perkecil dulu di browser sebelum dikirim ke backend.
+ */
+const UPLOAD_MAX_BYTES = 3.5 * 1024 * 1024;
+
+async function shrinkForUpload(file) {
+  if (typeof Blob === "undefined" || !(file instanceof Blob)) return file;
+  if (!file.size || file.size <= UPLOAD_MAX_BYTES) return file;
+  if (typeof document === "undefined" || typeof createImageBitmap !== "function") {
+    return file;
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close?.();
+
+    const blob = await new Promise((resolve) => {
+      canvas.toBlob(resolve, "image/jpeg", 0.82);
+    });
+
+    if (blob && blob.size < file.size) return blob;
+    return file;
+  } catch {
+    return file;
+  }
+}
+
 export const apiClient = {
   get(path) {
     return request(path, { method: "GET" });
@@ -86,9 +125,10 @@ export const apiClient = {
   },
 
   /** Kirim foto sebagai multipart/form-data dengan field "image". */
-  postImage(path, file) {
+  async postImage(path, file) {
+    const payload = await shrinkForUpload(file);
     const body = new FormData();
-    body.append("image", file, file.name || "foto.jpg");
+    body.append("image", payload, file?.name || "foto.jpg");
 
     /* Content-Type sengaja tidak di-set agar browser menulis boundary. */
     return request(path, { method: "POST", body });

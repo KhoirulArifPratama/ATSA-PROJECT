@@ -44,3 +44,5 @@ backend/model/*_int8.onnx
 
 # Database lokal
 *.sqlite3
+
+.vercel

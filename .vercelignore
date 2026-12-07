@@ -1,0 +1,13 @@
+# Artefak lokal yang tidak boleh ikut upload ke Vercel
+node_modules
+dist
+.git
+backend/venv
+backend/training
+backend/.env
+backend/.env.*
+backend/model/*_fp32.onnx
+backend/model/*_int8.onnx
+**/__pycache__
+**/*.pyc
+*.log
