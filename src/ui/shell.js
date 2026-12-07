@@ -30,7 +30,6 @@ export function renderShell(mount) {
             .join("")}
         </ul>
         <div class="pitch-foot">
-          <span class="pitch-badge">${icon("shield")}${pitchContent.badge}</span>
           <small>${appInfo.credit ? `${appInfo.credit} · ` : ""}${appInfo.year}</small>
         </div>
       </aside>

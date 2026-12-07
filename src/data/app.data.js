@@ -22,7 +22,6 @@ export const pitchContent = Object.freeze({
     { icon: "spark", text: "Hasil kategori + tingkat keyakinan AI" },
     { icon: "leaf", text: "Tips pemilahan sesuai jenis sampah" },
   ]),
-  badge: "Frontend siap dihubungkan ke API",
 });
 
 /** Teks tetap pada layar Beranda. */
