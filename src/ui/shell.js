@@ -29,9 +29,6 @@ export function renderShell(mount) {
             )
             .join("")}
         </ul>
-        <div class="pitch-foot">
-          <small>${appInfo.credit ? `${appInfo.credit} · ` : ""}${appInfo.year}</small>
-        </div>
       </aside>
 
       <main class="app">
