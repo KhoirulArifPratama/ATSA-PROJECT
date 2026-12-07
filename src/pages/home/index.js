@@ -4,8 +4,6 @@ import { categories, categoryOrder } from "@/data/categories.data";
 import { dailyTips } from "@/data/tips.data";
 import {
   getHistory,
-  getLevelInfo,
-  getPoints,
   getStats,
 } from "@/services/history.service";
 import { displayName, haptic } from "@/services/preference.service";
@@ -31,22 +29,16 @@ function categoryTile(id) {
 }
 
 /**
- * Layar Beranda: sapaan, ringkasan aktivitas, level, tips, dan kategori.
+ * Layar Beranda: sapaan, ringkasan aktivitas, tips, dan kategori.
  */
 const homePage = {
   id: "home",
   title: "Beranda",
   render() {
     const stats = getStats();
-    const points = getPoints(stats);
-    const levelInfo = getLevelInfo(stats);
     const recent = getHistory().slice(0, 3);
     const tip = dailyTips[dailyIndex(dailyTips.length)];
     const greeting = greetingForHour(new Date().getHours());
-
-    const levelNext = levelInfo.next
-      ? `${levelInfo.next.min - points} poin lagi menuju ${levelInfo.next.name}.`
-      : "Level tertinggi tercapai. Terima kasih sudah memilah!";
 
     return `
       <section class="screen tab on" data-screen="home" aria-label="Beranda">
@@ -79,21 +71,7 @@ const homePage = {
         <div class="stat-grid">
           <div class="stat"><b id="stat-scans">${stats.scans}</b><small>${escapeHtml(homeContent.stats[0].label)}</small></div>
           <div class="stat"><b id="stat-streak">${stats.streak}</b><small>${escapeHtml(homeContent.stats[1].label)}</small></div>
-          <div class="stat"><b id="stat-points">${points}</b><small>${escapeHtml(homeContent.stats[2].label)}</small></div>
         </div>
-
-        <div class="card level-card">
-          <div class="level-head">
-            <div>
-              <small>${escapeHtml(homeContent.levelLabel)}</small>
-              <b id="level-name">${escapeHtml(levelInfo.level.name)}</b>
-            </div>
-            <span class="level-pill" id="level-points">${points} poin</span>
-          </div>
-          <div class="meter"><i id="level-bar" style="--w:${levelInfo.percent}%"></i></div>
-          <small class="level-next" id="level-next">${escapeHtml(levelNext)}</small>
-        </div>
-
         <div class="tip-card">
           <span class="tip-icon">${icon("bulb")}</span>
           <div>

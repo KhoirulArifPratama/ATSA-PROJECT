@@ -11,7 +11,6 @@ import { checkHealth } from "@/services/classification.service";
 import { clearRemoteData, resetDeviceId } from "@/services/device.service";
 import {
   clearHistory,
-  getLevelInfo,
   getStats,
 } from "@/services/history.service";
 import {
@@ -30,11 +29,10 @@ import { icon } from "@/ui/icons";
 function syncProfile(root) {
   const name = getName();
   const stats = getStats();
-  const levelInfo = getLevelInfo(stats);
 
   $("#name-input", root).value = name;
-  $("#profile-level", root).textContent =
-    `${levelInfo.level.name} · ${levelInfo.points} poin eko`;
+  $("#profile-stats", root).textContent =
+    `${stats.scans} pindaian · ${stats.streak} hari beruntun`;
 
   $("#theme-switch", root).setAttribute("aria-checked", String(isDarkTheme()));
   $("#haptic-switch", root).setAttribute("aria-checked", String(getHaptic()));
@@ -86,7 +84,7 @@ const profilePage = {
           <div class="profile-fields">
             <label for="name-input">Nama panggilan</label>
             <input id="name-input" maxlength="20" placeholder="Sahabat Bumi" autocomplete="off">
-            <small id="profile-level">Pemula Hijau · 0 poin eko</small>
+            <small id="profile-stats">0 pindaian · 0 hari beruntun</small>
           </div>
         </div>
 
@@ -151,7 +149,7 @@ const profilePage = {
         <div class="card danger-card">
           <div class="setting-text">
             <b>Hapus semua data</b>
-            <small>Riwayat, poin, dan nama hanya tersimpan di perangkat ini.</small>
+            <small>Riwayat, statistik, dan nama hanya tersimpan di perangkat ini.</small>
           </div>
           <button class="btn btn-danger btn-sm" id="wipe">${icon("trash")}Hapus</button>
         </div>
@@ -238,7 +236,7 @@ const profilePage = {
     /* ---------- Hapus data ---------- */
     $("#wipe", root).addEventListener("click", async () => {
       const ok = window.confirm(
-        "Hapus semua riwayat, poin, dan nama? Tindakan ini tidak bisa dibatalkan.",
+        "Hapus semua riwayat, statistik, dan nama? Tindakan ini tidak bisa dibatalkan.",
       );
       if (!ok) return;
 

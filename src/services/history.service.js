@@ -1,6 +1,5 @@
 import { storage } from "@/core/storage";
 import { categories } from "@/data/categories.data";
-import { POINTS_PER_SCAN, resolveLevel } from "@/data/levels.data";
 import { makeThumbnail } from "@/utils/image";
 
 const HISTORY_KEY = "history";
@@ -46,14 +45,6 @@ export function getHistory() {
 
 export function findRecord(id) {
   return getHistory().find((entry) => entry.id === id) ?? null;
-}
-
-export function getPoints(stats = getStats()) {
-  return stats.scans * POINTS_PER_SCAN;
-}
-
-export function getLevelInfo(stats = getStats()) {
-  return resolveLevel(getPoints(stats));
 }
 
 /** Hitung komposisi kategori untuk kartu ringkasan riwayat. */

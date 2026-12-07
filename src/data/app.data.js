@@ -31,9 +31,7 @@ export const homeContent = Object.freeze({
   stats: Object.freeze([
     { key: "scans", label: "Pindaian" },
     { key: "streak", label: "Hari beruntun" },
-    { key: "points", label: "Poin eko" },
   ]),
-  levelLabel: "Level kamu",
   tipTitle: "Tips hari ini",
   categoriesTitle: "Jenis sampah",
   guideLink: "Panduan",

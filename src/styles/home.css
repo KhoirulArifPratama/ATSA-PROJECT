@@ -117,7 +117,7 @@
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -128,29 +128,6 @@
 .stat + .stat { border-left: 1px solid var(--line); }
 .stat b { display: block; font-family: var(--font-display); font-size: 1.55rem; letter-spacing: -.03em; line-height: 1.1; }
 .stat small { font-size: .7rem; font-weight: 600; margin-top: 2px; }
-
-.level-card { display: flex; flex-direction: column; gap: 10px; padding: 15px 16px; }
-.level-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.level-head small { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.level-head b { display: block; font-size: 1.02rem; font-family: var(--font-display); letter-spacing: -.02em; }
-.level-pill {
-  font-size: .72rem;
-  font-weight: 800;
-  color: var(--brand);
-  background: var(--brand-soft);
-  padding: 5px 11px;
-  border-radius: 999px;
-}
-.meter { height: 9px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.meter i {
-  display: block;
-  height: 100%;
-  width: var(--w, 0%);
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--brand), #5fd68f);
-  transition: width .8s cubic-bezier(.2, .8, .2, 1);
-}
-.level-next { font-size: .76rem; }
 
 .tip-card {
   display: flex;
