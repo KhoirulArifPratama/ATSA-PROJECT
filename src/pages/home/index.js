@@ -2,10 +2,7 @@ import { $, escapeHtml } from "@/core/dom";
 import { appInfo, homeContent } from "@/data/app.data";
 import { categories, categoryOrder } from "@/data/categories.data";
 import { dailyTips } from "@/data/tips.data";
-import {
-  getHistory,
-  getStats,
-} from "@/services/history.service";
+import { getHistory } from "@/services/history.service";
 import { displayName, haptic } from "@/services/preference.service";
 import { dailyIndex } from "@/utils/date";
 import { historyItem } from "@/ui/components";
@@ -35,20 +32,9 @@ const homePage = {
   id: "home",
   title: "Beranda",
   render() {
-    const stats = getStats();
     const recent = getHistory().slice(0, 3);
     const tip = dailyTips[dailyIndex(dailyTips.length)];
     const greeting = greetingForHour(new Date().getHours());
-    const statTiles = homeContent.stats
-      .map(
-        (item) => `
-          <div class="stat">
-            <span class="stat-ic">${icon(item.icon)}</span>
-            <b${item.key ? ` id="stat-${item.key}"` : ""}>${item.key ? stats[item.key] : item.value}</b>
-            <small>${escapeHtml(item.label)}</small>
-          </div>`,
-      )
-      .join("");
 
     return `
       <section class="screen tab on" data-screen="home" aria-label="Beranda">
@@ -78,9 +64,6 @@ const homePage = {
           ${icon("recycle", "hero-art")}
         </section>
 
-        <div class="stat-grid">
-          ${statTiles}
-        </div>
         <div class="tip-card">
           <span class="tip-icon">${icon("bulb")}</span>
           <div>

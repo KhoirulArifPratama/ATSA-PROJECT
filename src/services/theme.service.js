@@ -9,7 +9,8 @@ export function getStoredTheme() {
 }
 
 export function resolveTheme() {
-  return getStoredTheme() ?? (media.matches ? "dark" : "light");
+  // Default terang saat pertama kali masuk; pengguna bisa ganti manual.
+  return getStoredTheme() ?? "light";
 }
 
 export function applyTheme(theme) {
@@ -37,9 +38,5 @@ export function isDarkTheme() {
 }
 
 export function initTheme() {
-  const theme = applyTheme(resolveTheme());
-  media.addEventListener("change", (event) => {
-    if (!getStoredTheme()) applyTheme(event.matches ? "dark" : "light");
-  });
-  return theme;
+  return applyTheme(resolveTheme());
 }

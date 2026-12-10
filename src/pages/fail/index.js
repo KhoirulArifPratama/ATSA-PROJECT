@@ -1,4 +1,4 @@
-import { $, setIcon } from "@/core/dom";
+﻿import { $, setIcon } from "@/core/dom";
 import { scanState } from "@/core/scan-state";
 import { requestCamera } from "@/pages/shared/scan-flow";
 import { icon } from "@/ui/icons";
@@ -15,7 +15,6 @@ const failPage = {
       <section class="screen flow center fail-screen on" data-screen="fail" aria-label="AI kurang yakin">
         <header class="bar bar-absolute">
           <button class="back" data-go="home" aria-label="Kembali ke beranda">${icon("chevron-left")}</button>
-          <h1>Hasil</h1>
           <span class="bar-spacer"></span>
         </header>
 
@@ -71,3 +70,4 @@ const failPage = {
 };
 
 export default failPage;
+

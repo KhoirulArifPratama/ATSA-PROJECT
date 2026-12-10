@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Metadata aplikasi.
  * Ubah nama/versi di sini, bukan di dalam komponen.
  */
@@ -24,15 +24,11 @@ export const pitchContent = Object.freeze({
 
 /** Teks tetap pada layar Beranda. */
 export const homeContent = Object.freeze({
-  badge: "Computer Vision · Real-time",
+  badge: "Computer Vision Â· Real-time",
   titleLead: "Foto sampahnya,",
   titleAccent: "biar AI yang pilah.",
   description: "Kenali jenis sampah dan cara membuangnya hanya dari satu foto.",
-  stats: Object.freeze([
-    { key: "scans", label: "Pindaian", icon: "spark" },
-    { key: "streak", label: "Hari beruntun", icon: "clock" },
-    { value: "6", label: "Kategori", icon: "leaf" },
-  ]),
+
   tipTitle: "Tips hari ini",
   categoriesTitle: "Jenis sampah",
   guideLink: "Panduan",
@@ -41,3 +37,4 @@ export const homeContent = Object.freeze({
   scanAction: "Ambil Foto",
   galleryAction: "Galeri",
 });
+

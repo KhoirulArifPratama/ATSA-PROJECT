@@ -20,7 +20,6 @@ const resultPage = {
       <section class="screen flow result-screen on" data-screen="result" aria-label="Hasil klasifikasi">
         <header class="bar">
           <button class="back" data-go="home" aria-label="Kembali ke beranda">${icon("chevron-left")}</button>
-          <h1>Hasil</h1>
           <button class="icon-btn icon-btn-sm" id="share-result" aria-label="Bagikan hasil">${icon("share")}</button>
         </header>
 

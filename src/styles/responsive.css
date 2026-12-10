@@ -15,18 +15,25 @@
 
 @media (max-width: 380px) {
   .screen { padding-inline: 16px; }
+  .greet { font-size: 1.32rem; }
   .hero { padding: 21px 17px 18px; }
   .hero h1 { font-size: 1.72rem; }
+  .hero p { max-width: none; }
   .hero-actions { grid-template-columns: 1fr; }
   .hero-actions .btn { min-height: 47px; }
   .cat-grid { grid-template-columns: repeat(2, 1fr); }
-  .stat { padding-inline: 2px; }
-  .stat b { font-size: 1.24rem; }
-  .stat-ic { width: 26px; height: 26px; }
-  .stat small { font-size: .58rem; }
   .cam-bottom { padding-inline: 24px; }
-  .nav button { min-width: 48px; }
+  .nav { left: 10px; right: 10px; }
+  .nav button { min-width: 46px; font-size: .6rem; }
   .nav .fab { width: 56px; height: 56px; margin-top: -30px; }
+}
+
+@media (max-width: 340px) {
+  .screen { padding-inline: 14px; }
+  .brand-mark { width: 40px; height: 40px; }
+  .hero h1 { font-size: 1.58rem; }
+  .cat-grid { gap: 7px; }
+  .cat-tile { padding: 12px 5px 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
