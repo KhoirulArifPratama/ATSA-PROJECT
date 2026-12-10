@@ -8,6 +8,10 @@ menerjemahkan keduanya supaya respons API konsisten.
 
 from dataclasses import dataclass
 
+# Kelas validasi khusus: objek terdeteksi tetapi bukan sampah (orang,
+# hewan, benda utuh). Tidak punya kategori/tempat sampah di UI.
+NON_WASTE_LABEL = "bukan_sampah"
+
 
 @dataclass(frozen=True)
 class CategoryMeta:
@@ -177,6 +181,16 @@ ALIASES = {
     # sementara dipetakan ke B3 agar tidak tampil sebagai label tak dikenal.
     "residual": "b3",
     "residu": "b3",
+    # Validasi: bukan sampah (orang, hewan, benda utuh).
+    "bukan_sampah": NON_WASTE_LABEL,
+    "bukan sampah": NON_WASTE_LABEL,
+    "non_waste": NON_WASTE_LABEL,
+    "nonwaste": NON_WASTE_LABEL,
+    "not_waste": NON_WASTE_LABEL,
+    "no_waste": NON_WASTE_LABEL,
+    "negative": NON_WASTE_LABEL,
+    "negatif": NON_WASTE_LABEL,
+    "bukan": NON_WASTE_LABEL,
 }
 
 # Peta balik: kode DB -> id frontend.
@@ -210,6 +224,11 @@ def code_for_label(label: str | None) -> str | None:
     """id frontend -> kode kategori database."""
     meta = CATEGORIES.get(label or "")
     return meta.code if meta else None
+
+
+def is_waste_label(label: str | None) -> bool:
+    """False untuk kelas validasi 'bukan sampah' / label tak dikenal."""
+    return label in CATEGORIES
 
 
 def label_for_code(code: str | None) -> str | None:

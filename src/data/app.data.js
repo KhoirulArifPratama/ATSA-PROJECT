@@ -29,8 +29,9 @@ export const homeContent = Object.freeze({
   titleAccent: "biar AI yang pilah.",
   description: "Kenali jenis sampah dan cara membuangnya hanya dari satu foto.",
   stats: Object.freeze([
-    { key: "scans", label: "Pindaian" },
-    { key: "streak", label: "Hari beruntun" },
+    { key: "scans", label: "Pindaian", icon: "spark" },
+    { key: "streak", label: "Hari beruntun", icon: "clock" },
+    { value: "6", label: "Kategori", icon: "leaf" },
   ]),
   tipTitle: "Tips hari ini",
   categoriesTitle: "Jenis sampah",

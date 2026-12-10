@@ -39,6 +39,16 @@ const homePage = {
     const recent = getHistory().slice(0, 3);
     const tip = dailyTips[dailyIndex(dailyTips.length)];
     const greeting = greetingForHour(new Date().getHours());
+    const statTiles = homeContent.stats
+      .map(
+        (item) => `
+          <div class="stat">
+            <span class="stat-ic">${icon(item.icon)}</span>
+            <b${item.key ? ` id="stat-${item.key}"` : ""}>${item.key ? stats[item.key] : item.value}</b>
+            <small>${escapeHtml(item.label)}</small>
+          </div>`,
+      )
+      .join("");
 
     return `
       <section class="screen tab on" data-screen="home" aria-label="Beranda">
@@ -69,8 +79,7 @@ const homePage = {
         </section>
 
         <div class="stat-grid">
-          <div class="stat"><b id="stat-scans">${stats.scans}</b><small>${escapeHtml(homeContent.stats[0].label)}</small></div>
-          <div class="stat"><b id="stat-streak">${stats.streak}</b><small>${escapeHtml(homeContent.stats[1].label)}</small></div>
+          ${statTiles}
         </div>
         <div class="tip-card">
           <span class="tip-icon">${icon("bulb")}</span>

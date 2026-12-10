@@ -22,7 +22,7 @@ from threading import Lock
 
 from PIL import Image
 
-from app.labels import LABEL_ORDER
+from app.labels import LABEL_ORDER, NON_WASTE_LABEL, is_waste_label
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +60,8 @@ def _read_metadata() -> dict:
 
     merged = {**_DEFAULT_METADATA, **data}
     classes = tuple(merged.get("classes") or LABEL_ORDER)
-    if set(classes) != set(LABEL_ORDER):
+    allowed = set(LABEL_ORDER) | {NON_WASTE_LABEL}
+    if set(classes) != allowed:
         logger.warning("Kelas model tidak cocok dengan label aplikasi: %s", classes)
     merged["classes"] = list(classes)
     return merged
@@ -138,6 +139,7 @@ class Prediction:
     label: str
     confidence: float
     scores: tuple[tuple[str, float], ...]
+    is_waste: bool = True
 
 
 # ------------------------------------------------------------------
@@ -205,6 +207,7 @@ def _predict_model(image_bytes: bytes) -> Prediction:
         label=best_label,
         confidence=round(float(best_score), 4),
         scores=top,
+        is_waste=is_waste_label(best_label),
     )
 
 

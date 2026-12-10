@@ -131,8 +131,8 @@ preprocessing dari `model/waste_classifier.json`:
 
 - Arsitektur: MobileNetV3-Small, transfer learning ImageNet.
 - Input: 160×160, resize sisi terpendek 182, normalisasi ImageNet.
-- Kelas: `b3, kaca, kertas, logam, organik, plastik`.
-- Akurasi test: **94,79%** (749 gambar, split 80/10/10).
+- Kelas: `b3, bukan_sampah, kaca, kertas, logam, organik, plastik`.
+- Akurasi test: **92,02%** (1.253 gambar); recall `bukan_sampah` 96,3%.
 - Latensi inference CPU: ±3–5 ms per gambar.
 
 Berkas model (±6 MB) ikut di-commit agar deploy tidak melatih ulang.

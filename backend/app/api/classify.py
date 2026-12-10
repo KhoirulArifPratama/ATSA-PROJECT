@@ -37,14 +37,19 @@ async def classify(
     prediction = predict(data, image.filename)
     latency_ms = int((perf_counter() - started) * 1000)
 
-    # 3. Simpan scan hanya bila ada identitas perangkat.
+    # 3. Simpan scan hanya bila ada identitas perangkat dan objeknya sampah.
     #    Tanpa device id, klasifikasi tetap jalan tetapi tidak disimpan.
+    #    Foto orang/hewan/benda ("bukan sampah") tidak masuk riwayat/poin.
     resolved_device = resolve_device_id(request.headers.get("x-device-id"), device_id)
     persisted = False
     scan_id = None
     warning = None
 
-    if resolved_device is None:
+    if not prediction.is_waste:
+        warning = (
+            "Objek terdeteksi sebagai bukan sampah; hasil tidak disimpan."
+        )
+    elif resolved_device is None:
         warning = "Header X-Device-Id tidak dikirim; hasil tidak disimpan."
     else:
         try:
@@ -57,14 +62,25 @@ async def classify(
 
     meta = get_category(prediction.label)
 
+    if prediction.is_waste:
+        status = (
+            "success" if prediction.confidence >= MIN_CONFIDENCE else "low_confidence"
+        )
+        tips = meta.how_to_sort if meta else ""
+    else:
+        status = "not_waste"
+        tips = (
+            "Objek ini sepertinya bukan sampah. Arahkan kamera ke sampah "
+            "yang ingin dipilah, ya."
+        )
+
     return {
         "label": prediction.label,
         "confidence": prediction.confidence,
-        "tips": meta.how_to_sort if meta else "",
+        "is_waste": prediction.is_waste,
+        "tips": tips,
         "scan_id": str(scan_id) if scan_id else None,
-        "status": (
-            "success" if prediction.confidence >= MIN_CONFIDENCE else "low_confidence"
-        ),
+        "status": status,
         "model": MODEL_NAME,
         "latency_ms": latency_ms,
         "persisted": persisted,

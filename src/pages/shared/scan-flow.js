@@ -54,6 +54,7 @@ export function showFailure(message, options = {}) {
     title: options.title || "AI kurang yakin",
     message: message || "Coba foto yang lebih jelas ya!",
     error: Boolean(options.error),
+    notWaste: Boolean(options.notWaste),
   });
   haptic([20, 60, 20]);
   return navigate("fail");
@@ -72,6 +73,17 @@ export function openRecord(record) {
  * @param {{ label: string, confidence: number, tips?: string }} result
  */
 export function handleClassification(result) {
+  /* Model bisa memvalidasi bahwa objek bukan sampah (orang/hewan/benda). */
+  if (result.label === "bukan_sampah") {
+    if (result.confidence < 0.6) {
+      return showFailure("Coba foto yang lebih jelas ya!");
+    }
+    return showFailure(
+      "Objek ini sepertinya bukan sampah. Arahkan kamera ke sampah yang ingin dipilah, ya.",
+      { title: "Bukan Sampah", notWaste: true },
+    );
+  }
+
   const category = categories[result.label];
   if (!category) {
     return showFailure(

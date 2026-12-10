@@ -7,12 +7,14 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 8px 6px;
-  border-radius: 26px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 40px -18px rgba(6, 43, 26, .4);
-  backdrop-filter: blur(16px);
+  padding: 7px 6px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
+  box-shadow:
+    0 24px 50px -22px rgba(6, 43, 26, .48),
+    inset 0 1px 0 rgba(255, 255, 255, .5);
+  backdrop-filter: blur(18px) saturate(1.2);
   z-index: 10;
 }
 .nav button {
@@ -21,38 +23,54 @@
   align-items: center;
   gap: 3px;
   min-width: 54px;
-  padding: 5px 4px;
+  padding: 6px 6px;
   border-radius: 14px;
-  font-size: .64rem;
+  font-size: .63rem;
   font-weight: 700;
+  letter-spacing: .01em;
   color: var(--muted);
-  transition: color .2s ease, background .2s ease;
+  transition: color .2s ease, background .2s ease, transform .15s ease;
 }
 .nav button .ic { width: 21px; height: 21px; }
 .nav button:hover { color: var(--ink-soft); }
-.nav button.on { color: var(--brand); }
-.nav button.on .ic { stroke-width: 2.2; }
+.nav button:active { transform: scale(.96); }
+.nav button.on {
+  color: var(--brand);
+  background: linear-gradient(150deg, var(--brand-soft), color-mix(in srgb, var(--mint) 22%, var(--surface)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+.nav button.on .ic { stroke-width: 2.3; }
 .nav .fab {
-  width: 58px;
-  height: 58px;
+  width: 60px;
+  height: 60px;
   min-width: 0;
-  margin-top: -32px;
+  margin-top: -34px;
   border-radius: 50%;
   justify-content: center;
-  background: var(--brand);
-  color: #fff;
-  box-shadow: 0 12px 26px -10px rgba(15, 122, 67, .9), 0 0 0 6px var(--bg);
-  transition: transform .15s ease;
+  background: linear-gradient(150deg, #16945b 0%, #0a6b3f 55%, #053a23 100%);
+  color: var(--lime);
+  box-shadow:
+    0 16px 32px -12px rgba(9, 99, 58, .95),
+    0 0 0 6px var(--bg),
+    0 0 0 7px color-mix(in srgb, var(--brand) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .22);
+  transition: transform .15s ease, box-shadow .2s ease;
 }
-.nav .fab .ic { width: 25px; height: 25px; }
-[data-theme="dark"] .nav .fab { color: #04200f; }
-.nav .fab:hover { transform: translateY(-2px); }
+.nav .fab .ic { width: 26px; height: 26px; }
+.nav .fab:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 38px -12px rgba(9, 99, 58, .95),
+    0 0 0 6px var(--bg),
+    0 0 0 8px color-mix(in srgb, var(--brand) 18%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .22);
+}
 .nav .fab:active { transform: scale(.94); }
 
 .toast-wrap {
   position: absolute;
   left: 50%;
-  bottom: calc(96px + env(safe-area-inset-bottom));
+  bottom: calc(100px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -65,13 +83,13 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 12px 15px;
-  border-radius: 14px;
-  background: #0b2b1a;
+  padding: 13px 16px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, #0d2c1c, #071b11);
   color: #eaf4ec;
   font-size: .82rem;
   font-weight: 600;
-  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, .6);
+  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .65);
   animation: toast-in .3s cubic-bezier(.2, .8, .2, 1);
   pointer-events: auto;
 }
@@ -85,4 +103,3 @@
 @keyframes toast-out {
   to { opacity: 0; transform: translateY(8px) scale(.98); }
 }
-

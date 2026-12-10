@@ -37,6 +37,7 @@ backend/.venv/
 
 # Artefak training (dataset & checkpoint besar, tidak perlu di-commit)
 backend/training/data/
+backend/training/cache/
 backend/training/checkpoints/
 backend/training/*.log
 backend/model/*_fp32.onnx

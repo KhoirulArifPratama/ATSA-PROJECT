@@ -34,6 +34,15 @@ const LABEL_ALIASES = Object.freeze({
   battery: "b3",
   chemical: "b3",
   ewaste: "b3",
+  // Kelas validasi "bukan sampah" (orang, hewan, benda utuh).
+  bukan_sampah: "bukan_sampah",
+  bukan: "bukan_sampah",
+  non_waste: "bukan_sampah",
+  nonwaste: "bukan_sampah",
+  not_waste: "bukan_sampah",
+  no_waste: "bukan_sampah",
+  negative: "bukan_sampah",
+  negatif: "bukan_sampah",
 });
 
 function pickValue(raw, keys) {
@@ -126,7 +135,12 @@ function mockClassify(file) {
       }
 
       const seed = `${file?.name || "sampah"}${categoryOrder.length}`;
-      const forced = categoryOrder.includes(demo) ? demo : null;
+      const notWasteDemo = ["bukan", "bukan_sampah", "not-waste", "not_waste"].includes(demo);
+      const forced = notWasteDemo
+        ? "bukan_sampah"
+        : categoryOrder.includes(demo)
+          ? demo
+          : null;
       const label = forced ?? categoryOrder[hashString(seed) % categoryOrder.length];
       const confidence =
         demo === "low"

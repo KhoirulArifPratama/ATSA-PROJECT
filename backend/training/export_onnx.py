@@ -44,11 +44,8 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, models, transforms
 from tqdm import tqdm
 
-# ImageFolder mengurutkan folder secara alfabetis; samakan urutan output
-# model dengan urutan tersebut agar metadata konsisten.
-CLASSES = ("b3", "kaca", "kertas", "logam", "organik", "plastik")
-IMAGENET_MEAN = (0.485, 0.456, 0.406)
-IMAGENET_STD = (0.229, 0.224, 0.225)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from constants import CLASSES, IMAGENET_MEAN, IMAGENET_STD, NON_WASTE_CLASS  # noqa: E402
 
 
 def build_model(num_classes: int, arch: str = "mobilenet_v3_small") -> nn.Module:
@@ -248,24 +245,31 @@ def main() -> None:
 
     metadata = {
         "name": "atsa-mobilenetv3-waste",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "framework": "onnxruntime",
         "arch": arch,
         "quantization": quantization,
+        "non_waste_class": NON_WASTE_CLASS,
         "description": (
             "MobileNetV3 hasil transfer learning pada dataset sampah "
-            "12 kelas, dipetakan ke 6 kategori ATSA."
+            "gabungan (6 kategori + validasi bukan sampah), termasuk foto "
+            "sampah dunia nyata/berantakan dan contoh orang, hewan, serta "
+            "benda bukan sampah."
         ),
         "input_size": image_size,
         "resize_size": int(image_size * 256 / 224),
         "mean": list(IMAGENET_MEAN),
         "std": list(IMAGENET_STD),
         "classes": list(classes),
-        "dataset": "NeoAivara/Waste_Classification_data (Hugging Face)",
+        "dataset": (
+            "NeoAivara/Waste_Classification_data + "
+            "RandyHuynh5815/TACO-Waste-Recognition + "
+            "clip-benchmark/wds_voc2007 + HengJi/human_faces (Hugging Face)"
+        ),
         "license_note": (
             "Dilatih untuk keperluan akademik. Dataset berasal dari "
-            "Garbage Classification Dataset; cek lisensi sumber sebelum "
-            "penggunaan komersial."
+            "Garbage Classification Dataset, TACO, Pascal VOC, dan data "
+            "wajah publik; cek lisensi sumber sebelum penggunaan komersial."
         ),
         "created_at": time.strftime("%Y-%m-%d"),
         "training": {

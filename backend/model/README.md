@@ -4,36 +4,53 @@ Model klasifikasi sampah untuk endpoint `POST /api/classify`.
 
 | Berkas | Keterangan |
 |--------|------------|
-| `waste_classifier.onnx` | Model MobileNetV3-Small (fp32, ±6 MB) untuk inference CPU |
+| `waste_classifier.onnx` | Model MobileNetV3-Small untuk inference CPU |
 | `waste_classifier.json` | Metadata: urutan kelas, preprocessing, metrik |
 | `metrics.json` | Laporan evaluasi model final |
-| `metrics_fp32.json` | Laporan model fp32 (sama dengan model final) |
+| `metrics_fp32.json` | Laporan model fp32 (pembanding) |
+| `waste_classifier_fp32.onnx` | Arsip fp32 (tidak dipakai backend) |
+| `waste_classifier_int8.onnx` | Arsip int8 hasil kuantisasi (tidak dipakai backend) |
 
 ## Hasil evaluasi
 
-- Akurasi test: **94,79%** — 749 gambar, split 80/10/10 per kelas.
-- Model terbaik: epoch 11 dari 14 (early stopping patience 4).
+- Akurasi test: **92,02%** — 1.253 gambar (split 80/10/10: 10.087 / 1.268 / 1.253).
+- Model terbaik: epoch 5 dari 8, val accuracy 91,56%.
 - Latensi inference CPU: ±3–5 ms per gambar (setelah model dimuat).
+- Waktu latih CPU: ±48 menit (8 epoch, Ryzen 3 7320U, 8 thread).
 
 | Kelas | Precision | Recall | F1 | Support |
 |-------|-----------|--------|----|---------|
-| b3 | 0,9495 | 1,0000 | 0,9741 | 94 |
-| kaca | 0,9541 | 0,9303 | 0,9421 | 201 |
-| kertas | 0,9792 | 0,9691 | 0,9741 | 194 |
-| logam | 0,8750 | 0,9211 | 0,8974 | 76 |
-| organik | 0,9608 | 1,0000 | 0,9800 | 98 |
-| plastik | 0,9125 | 0,8488 | 0,8795 | 86 |
+| b3 | 0,9388 | 0,9787 | 0,9583 | 94 |
+| bukan_sampah | 0,9786 | 0,9632 | 0,9708 | 380 |
+| kaca | 0,9592 | 0,9082 | 0,9330 | 207 |
+| kertas | 0,9279 | 0,9061 | 0,9169 | 213 |
+| logam | 0,7653 | 0,8242 | 0,7937 | 91 |
+| organik | 0,9500 | 0,9694 | 0,9596 | 98 |
+| plastik | 0,8045 | 0,8471 | 0,8252 | 170 |
 
-Kelas paling sering tertukar: plastik ↔ kaca/logam, dan logam ↔ kertas.
-Wajar karena bentuk dan warna kemasan bisa mirip.
+Rata-rata makro: precision 0,9035 / recall 0,9138 / F1 0,9082.
+
+Catatan penting:
+
+- `bukan_sampah` recall **96,3%** → dari 380 foto non-sampah, 366 benar
+  ditolak dan hanya 14 (3,7%) yang lolos sebagai sampah. Presisinya 97,9%,
+  jadi sampah asli hampir tidak pernah salah dianggap "bukan sampah".
+- Kelas paling sering tertukar: plastik ↔ kaca/logam, kertas → plastik, dan
+  logam → plastik. Wajar karena bentuk dan warna kemasan bisa mirip.
+- Dataset TACO dibagi per item (scene/crop), bukan per `image_id`, sehingga
+  ada potensi kebocoran antar-split. Akurasi test bisa sedikit optimistis.
 
 ## Kelas
 
 Urutan output model mengikuti urutan folder dataset (alfabetis):
 
 ```
-b3, kaca, kertas, logam, organik, plastik
+b3, bukan_sampah, kaca, kertas, logam, organik, plastik
 ```
+
+`bukan_sampah` adalah kelas validasi: model dilatih mengenali orang, hewan,
+pakaian, sepatu, dan benda lain yang bukan sampah. Backend memakai kelas ini
+untuk membalas `status: not_waste` (lihat `docs/API-CONTRACT.md`).
 
 Metadata JSON adalah sumber kebenaran urutan kelas; backend membacanya
 saat startup.
@@ -41,8 +58,16 @@ saat startup.
 ## Asal model
 
 - Arsitektur: MobileNetV3-Small (pretrained ImageNet, fine-tuning).
-- Dataset: `NeoAivara/Waste_Classification_data` (Hugging Face, lisensi
-  Apache-2.0), turunan dari *Garbage Classification Dataset* 12 kelas.
+- Dataset: 12.608 gambar dari beberapa sumber publik:
+
+| Sumber | Jumlah | Peran |
+|--------|--------|-------|
+| `NeoAivara/Waste_Classification_data` | 7.516 | 6 kelas sampah dasar |
+| `RandyHuynh5815/TACO-Waste-Recognition` | 2.125 item | sampah dunia nyata/berserakan |
+| `clip-benchmark/wds_voc2007` | 2.500 | negatif: orang, hewan, kendaraan, benda |
+| `HengJi/human_faces` | 100 | negatif: wajah manusia |
+| Negatif pakaian/sepatu (dari dataset dasar) | 1.200 | negatif: tekstil |
+
 - Pemetaan kelas sumber ke kelas aplikasi:
 
 | Kelas sumber | Kelas ATSA |
@@ -53,7 +78,8 @@ saat startup.
 | glass, brown-glass, green-glass, white-glass | kaca |
 | metal | logam |
 | battery | b3 |
-| clothes, shoes, trash | tidak dipakai |
+| clothes, shoes (negatif tekstil) | bukan_sampah |
+| orang, hewan, benda dari VOC/faces | bukan_sampah |
 
 ## Preprocessing
 
@@ -68,10 +94,10 @@ tidak perlu diubah bila ukuran input diganti.
 
 ## Kuantisasi
 
-Ekspor mencoba **kuantisasi statis int8** dan mengevaluasinya. Hasilnya
-akurasi turun drastis (40,19%), jadi model **fp32** yang dipakai. Ukuran
-±6 MB masih ringan untuk Render. Field `quantization` di metadata mencatat
-pilihan akhir.
+Ekspor mencoba **kuantisasi statis int8** dan mengevaluasinya. Model int8
+hanya dipakai bila akurasinya turun ≤1 poin persen dari fp32; jika tidak,
+model fp32 yang dipakai. Field `quantization` di metadata mencatat pilihan
+akhir untuk model ini.
 
 ## Fallback
 
@@ -89,5 +115,5 @@ Lihat [`../training/README.md`](../training/README.md).
 ## Lisensi
 
 Dilatih untuk keperluan akademik. Dataset berasal dari *Garbage
-Classification Dataset*; periksa lisensi sumber sebelum penggunaan
-komersial.
+Classification Dataset*, TACO, Pascal VOC, dan data wajah publik; periksa
+lisensi sumber sebelum penggunaan komersial.

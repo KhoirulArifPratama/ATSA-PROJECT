@@ -1,7 +1,8 @@
-"""Latih MobileNetV3 untuk klasifikasi 6 kategori sampah ATSA.
+"""Latih MobileNetV3 untuk klasifikasi 6 kategori sampah + validasi
+"bukan sampah" ATSA.
 
 Jalankan dari folder backend (setelah prepare_dataset.py):
-    python training/train.py --epochs 8 --batch-size 32
+    python training/train.py --epochs 10 --batch-size 32
 
 Output:
     training/checkpoints/best.pt
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -24,11 +26,9 @@ from torch.utils.data import DataLoader
 from torchvision import datasets, models, transforms
 from tqdm import tqdm
 
-# ImageFolder mengurutkan folder secara alfabetis; samakan urutan output
-# model dengan urutan tersebut agar metadata konsisten.
-CLASSES = ("b3", "kaca", "kertas", "logam", "organik", "plastik")
-IMAGENET_MEAN = (0.485, 0.456, 0.406)
-IMAGENET_STD = (0.229, 0.224, 0.225)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from constants import CLASSES, IMAGENET_MEAN, IMAGENET_STD, NON_WASTE_CLASS  # noqa: E402
+
 
 
 def set_seed(seed: int) -> None:
@@ -41,14 +41,20 @@ def set_seed(seed: int) -> None:
 def build_transforms(image_size: int):
     train_tf = transforms.Compose(
         [
+            # Skala lebih lebar: objek bisa kecil di foto tong/lingkungan.
             transforms.RandomResizedCrop(
-                image_size, scale=(0.65, 1.0), ratio=(0.8, 1.25)
+                image_size, scale=(0.5, 1.0), ratio=(0.75, 1.33)
             ),
             transforms.RandomHorizontalFlip(),
-            transforms.RandomRotation(10),
+            transforms.RandomRotation(12),
+            transforms.RandomPerspective(distortion_scale=0.15, p=0.2),
             transforms.ColorJitter(
-                brightness=0.2, contrast=0.2, saturation=0.2, hue=0.05
+                brightness=0.25, contrast=0.25, saturation=0.25, hue=0.06
             ),
+            transforms.RandomApply(
+                [transforms.GaussianBlur(kernel_size=3)], p=0.1
+            ),
+            transforms.RandomGrayscale(p=0.05),
             transforms.ToTensor(),
             transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
         ]
@@ -146,11 +152,12 @@ def main() -> None:
     parser.add_argument("--data", default="training/data")
     parser.add_argument("--out", default="training/checkpoints")
     parser.add_argument("--arch", default="mobilenet_v3_small")
-    parser.add_argument("--epochs", type=int, default=8)
+    parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--image-size", type=int, default=224)
+    parser.add_argument("--image-size", type=int, default=160)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
+    parser.add_argument("--label-smoothing", type=float, default=0.1)
     parser.add_argument("--patience", type=int, default=3)
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--workers", type=int, default=4)
@@ -176,6 +183,16 @@ def main() -> None:
 
     print("Jumlah data:", len(train_set), len(val_set), len(test_set))
     print("Kelas:", train_set.classes)
+    for index, class_name in enumerate(train_set.classes):
+        counts = [0, 0, 0]
+        for dataset_index, split_set in enumerate((train_set, val_set, test_set)):
+            counts[dataset_index] = sum(
+                1 for target in split_set.targets if target == index
+            )
+        print(
+            f"  {class_name:14s} train={counts[0]:5d} "
+            f"val={counts[1]:4d} test={counts[2]:4d}"
+        )
 
     loader_args = {
         "batch_size": args.batch_size,
@@ -190,7 +207,9 @@ def main() -> None:
     weights = class_weights(train_set.targets, len(CLASSES)).to(device)
     print("Bobot kelas:", weights.tolist())
 
-    criterion = nn.CrossEntropyLoss(weight=weights, label_smoothing=0.1)
+    criterion = nn.CrossEntropyLoss(
+        weight=weights, label_smoothing=args.label_smoothing
+    )
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=args.lr, weight_decay=args.weight_decay
     )
@@ -230,6 +249,7 @@ def main() -> None:
                 {
                     "model_state": model.state_dict(),
                     "classes": list(CLASSES),
+                    "non_waste_class": NON_WASTE_CLASS,
                     "arch": args.arch,
                     "image_size": args.image_size,
                     "mean": IMAGENET_MEAN,
@@ -266,6 +286,7 @@ def main() -> None:
         "best_epoch": checkpoint["epoch"],
         "best_val_accuracy": round(float(checkpoint["val_accuracy"]), 4),
         "classes": list(CLASSES),
+        "non_waste_class": NON_WASTE_CLASS,
         "classification_report": report,
         "confusion_matrix": matrix,
         "history": history,

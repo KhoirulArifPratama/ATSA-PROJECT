@@ -1,4 +1,4 @@
-# Kontrak API — ATSA
+﻿# Kontrak API â€” ATSA
 
 Dokumen ini menjelaskan API backend yang dipakai frontend ATSA.
 Implementasinya ada di folder `backend/` (FastAPI + PostgreSQL).
@@ -7,7 +7,7 @@ Implementasinya ada di folder `backend/` (FastAPI + PostgreSQL).
 - Dokumentasi interaktif: `/docs`
 - Semua respons JSON memakai UTF-8.
 - Tanpa login. Identitas pengguna adalah **perangkat**, lewat header
-  `X-Device-Id` (string 8–64 karakter). Nilai ini **bukan autentikasi**,
+  `X-Device-Id` (string 8â€“64 karakter). Nilai ini **bukan autentikasi**,
   hanya pemisah data antar perangkat.
 
 ## Ringkasan endpoint
@@ -28,19 +28,20 @@ Implementasinya ada di folder `backend/` (FastAPI + PostgreSQL).
 
 ## 1. `POST /api/classify`
 
-**Request** — `multipart/form-data`
+**Request** â€” `multipart/form-data`
 
 | Field | Tipe | Wajib | Keterangan |
 |-------|------|:-----:|------------|
 | `image` | file | ya | JPG/PNG/WebP, maks 15 MB |
 | `device_id` | string | tidak | Alternatif header `X-Device-Id` |
 
-**Response sukses — `200 OK`**
+**Response sukses â€” `200 OK`**
 
 ```json
 {
   "label": "plastik",
   "confidence": 0.93,
+  "is_waste": true,
   "tips": "Kosongkan isi kemasan, bilas jika diperlukan, ...",
   "scan_id": "0f1c2f7e-...",
   "status": "success",
@@ -67,11 +68,39 @@ Implementasinya ada di folder `backend/` (FastAPI + PostgreSQL).
 }
 ```
 
-- `label` selalu salah satu dari: `organik`, `plastik`, `kertas`, `kaca`,
-  `logam`, `b3`.
+- `label` salah satu dari: `organik`, `plastik`, `kertas`, `kaca`, `logam`,
+  `b3`, atau `bukan_sampah` (validasi objek bukan sampah).
+- `is_waste` = `false` bila model menilai foto bukan sampah (orang, hewan,
+  benda utuh). Pada kasus ini `category` bernilai `null`, `status` =
+  `not_waste`, dan hasil tidak disimpan ke riwayat/poin.
 - `confidence` bernilai `0..1`.
-- `status` = `success` atau `low_confidence` (di bawah `MIN_CONFIDENCE`).
-- `persisted` = `false` bila perangkat tidak dikenal atau database gagal.
+- `status` = `success`, `low_confidence` (di bawah `MIN_CONFIDENCE`), atau
+  `not_waste`.
+- `persisted` = `false` bila perangkat tidak dikenal, objek bukan sampah,
+  atau database gagal.
+
+**Response "bukan sampah" â€” `200 OK`**
+
+```json
+{
+  "label": "bukan_sampah",
+  "confidence": 0.97,
+  "is_waste": false,
+  "tips": "Objek ini sepertinya bukan sampah. Arahkan kamera ke sampah ...",
+  "scan_id": null,
+  "status": "not_waste",
+  "model": "atsa-mobilenetv3-waste",
+  "latency_ms": 41,
+  "persisted": false,
+  "warning": "Objek terdeteksi sebagai bukan sampah; hasil tidak disimpan.",
+  "category": null,
+  "top_predictions": [
+    { "label": "bukan_sampah", "confidence": 0.97 },
+    { "label": "plastik", "confidence": 0.02 },
+    { "label": "kertas", "confidence": 0.01 }
+  ]
+}
+```
 
 **Error**
 
@@ -137,9 +166,9 @@ Header `X-Device-Id` wajib. Scan harus milik perangkat tersebut.
 
 Header `X-Device-Id` wajib (atau query `?device_id=`).
 
-Query opsional: `limit` (1–100, default 20).
+Query opsional: `limit` (1â€“100, default 20).
 
-**Response — array**
+**Response â€” array**
 
 ```json
 [
@@ -248,3 +277,5 @@ disimpan di localStorage. Tombol **Hapus semua data** menghapus data lokal
 sekaligus data scan perangkat di server.
 
 Untuk deploy, lihat [`DEPLOYMENT.md`](../DEPLOYMENT.md).
+
+

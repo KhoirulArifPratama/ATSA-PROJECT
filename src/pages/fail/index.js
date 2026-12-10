@@ -43,15 +43,28 @@ const failPage = {
       title: "AI kurang yakin",
       message: "Coba foto yang lebih jelas ya!",
       error: false,
+      notWaste: false,
     };
 
     $("#fail-title", root).textContent = failure.title;
     $("#fail-msg", root).textContent = failure.message;
-    $("#fail-tips", root).hidden = Boolean(failure.error);
+
+    const tips = $("#fail-tips", root);
+    if (failure.error) {
+      tips.hidden = true;
+    } else if (failure.notWaste) {
+      tips.hidden = false;
+      tips.innerHTML = `
+        <p><span>1</span>Arahkan kamera ke sampah yang ingin dipilah.</p>
+        <p><span>2</span>Orang, hewan, dan benda utuh bukan sampah.</p>
+        <p><span>3</span>Pastikan objek sampah memenuhi bingkai.</p>`;
+    } else {
+      tips.hidden = false;
+    }
 
     const emblem = $("#fail-icon", root);
     emblem.classList.toggle("error", Boolean(failure.error));
-    setIcon(emblem, failure.error ? "hazard" : "recycle");
+    setIcon(emblem, failure.error ? "hazard" : failure.notWaste ? "shield" : "recycle");
 
     $("#fail-retry", root).addEventListener("click", () => requestCamera());
   },
