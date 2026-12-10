@@ -24,7 +24,6 @@ const resultPage = {
         </header>
 
         <div class="result-hero" id="result-hero">
-          <span class="result-ring" aria-hidden="true"></span>
           <span class="result-emblem" id="result-icon">${icon("bottle")}</span>
           <p class="eyebrow">Jenis sampah terdeteksi</p>
           <h2 id="result-name">Plastik</h2>
