@@ -7,6 +7,7 @@ export const appInfo = Object.freeze({
   subtitle: "AI Trash Sorting Assistant",
   tagline: "Foto sampahnya, biar AI yang pilah.",
   version: "1.0.0",
+  feedbackEmail: "salebu177@gmail.com",
 });
 
 /** Teks panel promosi di sisi kiri (hanya tampil di layar besar). */

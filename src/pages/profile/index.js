@@ -184,7 +184,7 @@ const profilePage = {
       }
     });
 
-    $("#feedback-send", root).addEventListener("click", async () => {
+    $("#feedback-send", root).addEventListener("click", () => {
       const field = $("#feedback-text", root);
       const message = (field?.value || "").trim();
       if (!message) {
@@ -192,25 +192,23 @@ const profilePage = {
         return;
       }
 
-      const text =
-        `Umpan balik ATSA v${appInfo.version}\n\n${message}\n\n` +
-        `— dikirim dari ${window.location.origin}`;
+      const subject = `Umpan Balik ATSA v${appInfo.version}`;
+      const body =
+        `${message}\n\n` +
+        `---\n` +
+        `Dikirim dari ATSA v${appInfo.version}\n` +
+        `Halaman: ${window.location.origin}\n` +
+        `Perangkat: ${navigator.userAgent}`;
+      const mailto =
+        `mailto:${appInfo.feedbackEmail}` +
+        `?subject=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
 
-      try {
-        if (navigator.share) {
-          await navigator.share({ title: "Umpan balik ATSA", text });
-          toast("Terima kasih atas masukan Anda!");
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(text);
-          toast("Masukan disalin. Terima kasih!");
-        } else {
-          toast("Terima kasih atas masukan Anda!");
-        }
-        if (field) field.value = "";
-        feedbackPanel.setAttribute("hidden", "");
-      } catch {
-        /* dibatalkan pengguna */
-      }
+      /* Buka aplikasi email dengan tujuan & isi sudah terisi. */
+      window.location.href = mailto;
+      if (field) field.value = "";
+      feedbackPanel.setAttribute("hidden", "");
+      toast("Aplikasi email dibuka — tekan Kirim. Terima kasih!");
     });
 
     /* ---------- Hapus data ---------- */
