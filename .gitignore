@@ -39,6 +39,8 @@ backend/.venv/
 backend/training/data/
 backend/training/cache/
 backend/training/checkpoints/
+backend/training/checkpoints_finetune/
+backend/training/export_*/
 backend/training/*.log
 backend/model/*_fp32.onnx
 backend/model/*_int8.onnx

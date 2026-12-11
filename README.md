@@ -12,7 +12,7 @@ gamifikasi, dan mode demo.
 - 10 layar: Beranda, Pilih Sumber, Kamera, Pratinjau, Memuat, Hasil,
   AI Kurang Yakin, Panduan, Riwayat, Profil.
 - Klasifikasi foto lewat backend (`POST /api/classify`) dengan model
-  MobileNetV3 (ONNX Runtime, akurasi test 89,99% untuk 7 kelas).
+  MobileNetV3 (ONNX Runtime, akurasi test 90,71% untuk 7 kelas).
 - Deteksi "bukan sampah": foto orang, hewan, atau benda lain dikenali
   dan tidak dihitung sebagai pindaian/riwayat.
 - Riwayat, poin, level, dan streak.
@@ -142,8 +142,10 @@ Ikuti [`DEPLOYMENT.md`](DEPLOYMENT.md). Ringkasnya:
 ## Catatan
 
 - **Model AI asli**: MobileNetV3-Small (ONNX Runtime, input 160×160) yang
-  dilatih pada 13.345 gambar sampah publik + contoh non-sampah. Akurasi
-  test **89,99%** (1.329 gambar, 7 kelas termasuk `bukan_sampah`).
+  dilatih pada 17.284 gambar sampah publik + contoh non-sampah, termasuk
+  3.939 foto sampah asli di lingkungan TPA (*RealWaste*). Akurasi test
+  **90,71%** dengan TTA (1.723 gambar, 7 kelas termasuk `bukan_sampah`);
+  foto sampah dunia nyata naik dari 50,00% ke 89,34%.
   Detail di [`backend/model/README.md`](backend/model/README.md).
 - Jika berkas model tidak ada, backend otomatis memakai classifier demo
   (nama berkas + hash gambar) supaya aplikasi tetap jalan. Cek

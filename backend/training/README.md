@@ -21,6 +21,28 @@ Dataset diunduh dari Hugging Face (`NeoAivara/Waste_Classification_data`),
 difilter ke 6 kelas aplikasi, lalu disimpan sebagai folder ImageFolder di
 `training/data/` dengan split 80/10/10.
 
+### 2b. Tambah foto sampah dunia nyata (RealWaste)
+
+```bash
+python training/add_realwaste.py
+```
+
+Menambahkan ±3.900 foto sampah yang diambil di lingkungan TPA/landfill
+(`shahzaibvohra/realwaste`, CC-BY-4.0) ke `training/data/{train,val,test}`.
+Tujuannya agar model mengenali sampah yang **berserakan dan bercampur**,
+bukan hanya foto studio satu objek. Pemetaan kelas:
+
+| RealWaste | Kelas aplikasi |
+|-----------|----------------|
+| Food Organics, Vegetation | organik |
+| Paper, Cardboard | kertas |
+| Plastic | plastik |
+| Glass | kaca |
+| Metal | logam |
+
+`Miscellaneous Trash` dan `Textile Trash` dilewati (tidak ada padanannya).
+Skrip idempoten: berkas yang sudah ada tidak ditimpa.
+
 ## 3. Latih model
 
 ```bash
@@ -38,6 +60,23 @@ Output:
 - `training/checkpoints/metrics.json`
 
 Latih di CPU juga bisa; gunakan `--threads` sesuai jumlah core.
+
+### Fine-tune dari model terbaik
+
+Untuk menambah data baru tanpa melatih dari nol:
+
+```bash
+python training/train.py \
+  --resume training/checkpoints/best.pt \
+  --image-size 160 \
+  --epochs 3 \
+  --lr 1.5e-4 \
+  --patience 2 \
+  --out training/checkpoints_finetune
+```
+
+Gunakan `--out` berbeda agar `checkpoints/best.pt` lama tetap tersimpan
+sebagai pembanding.
 
 ## 4. Ekspor ke ONNX
 
@@ -65,6 +104,12 @@ dengan API):
 python training/verify_model.py --per-class 8
 ```
 
+Untuk mengukur akurasi per jenis foto (close-up vs berserakan vs TPA):
+
+```bash
+python training/evaluate_groups.py
+```
+
 Lalu jalankan backend:
 
 ```bash
@@ -77,17 +122,24 @@ foto asli.
 
 ## Hasil latihan referensi
 
-- Dataset: 7.516 gambar (6.018 train / 749 val / 749 test).
+- Dataset: 17.284 gambar (13.819 train / 1.742 val / 1.723 test), termasuk
+  3.939 foto RealWaste (TPA).
 - Arsitektur: MobileNetV3-Small, input 160×160.
-- Model terbaik: epoch 11, val accuracy 94,93%.
-- **Akurasi test: 94,79%** (749 gambar).
-- Waktu latih CPU: ±49 menit (14 epoch, Ryzen 3 7320U).
+- Model awal: MobileNetV3 terlatih, epoch 6, val accuracy 90,58%.
+- Fine-tune 4 epoch (LR 1,5e-4, `--resume`): model terbaik epoch 4,
+  val accuracy 90,47%.
+- **Akurasi test: 89,50%** tanpa TTA; **90,71%** dengan TTA 5 crop
+  (1.723 gambar).
+- Per jenis foto (TTA): close-up 95,48%, RealWaste 89,34%, TACO scene
+  65,25%, TACO crop 68,29%.
+- Waktu fine-tune CPU: ±30 menit (4 epoch, Ryzen 3 7320U, 8 thread).
 - Kuantisasi int8 statis diuji dan ditolak karena akurasi turun ke 40,19%;
   model final memakai fp32 (±6 MB).
 
 ## Catatan
 
-- `training/data/` dan `training/checkpoints/` tidak di-commit.
+- `training/data/`, `training/checkpoints/`, dan
+  `training/checkpoints_finetune/` tidak di-commit.
 - Model final `model/waste_classifier.onnx` ikut di-commit agar deploy
   tidak perlu melatih ulang.
 - Dataset sumber memiliki lisensi akademik; cek sebelum penggunaan

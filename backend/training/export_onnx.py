@@ -245,7 +245,7 @@ def main() -> None:
 
     metadata = {
         "name": "atsa-mobilenetv3-waste",
-        "version": "2.0.0",
+        "version": "2.2.0",
         "framework": "onnxruntime",
         "arch": arch,
         "quantization": quantization,
@@ -265,12 +265,14 @@ def main() -> None:
             "NeoAivara/Waste_Classification_data + "
             "RandyHuynh5815/TACO-Waste-Recognition + "
             "clip-benchmark/wds_voc2007 + HengJi/human_faces + "
-            "edwinpalegre/trashnet_enhanced (Hugging Face)"
+            "edwinpalegre/trashnet_enhanced + "
+            "shahzaibvohra/realwaste (Hugging Face)"
         ),
         "license_note": (
             "Dilatih untuk keperluan akademik. Dataset berasal dari "
-            "Garbage Classification Dataset, TACO, Pascal VOC, TrashNet, dan "
-            "data wajah publik; cek lisensi sumber sebelum penggunaan komersial."
+            "Garbage Classification Dataset, TACO, Pascal VOC, TrashNet, "
+            "RealWaste (CC-BY-4.0), dan data wajah publik; cek lisensi "
+            "sumber sebelum penggunaan komersial."
         ),
         "created_at": time.strftime("%Y-%m-%d"),
         "training": {

@@ -162,6 +162,11 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--resume",
+        default="",
+        help="Lanjutkan/fine-tune dari checkpoint .pt (mis. training/checkpoints/best.pt)",
+    )
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -204,6 +209,17 @@ def main() -> None:
     test_loader = DataLoader(test_set, shuffle=False, **loader_args)
 
     model = build_model(len(CLASSES), args.arch).to(device)
+    if args.resume:
+        resume_path = Path(args.resume).resolve()
+        if not resume_path.exists():
+            raise SystemExit(f"Checkpoint tidak ditemukan: {resume_path}")
+        checkpoint = torch.load(resume_path, map_location=device)
+        model.load_state_dict(checkpoint["model_state"])
+        print(
+            f"Melanjutkan dari {resume_path.name} "
+            f"(epoch {checkpoint.get('epoch')}, "
+            f"val_acc {checkpoint.get('val_accuracy')})"
+        )
     weights = class_weights(train_set.targets, len(CLASSES)).to(device)
     print("Bobot kelas:", weights.tolist())
 
