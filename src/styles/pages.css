@@ -186,6 +186,32 @@
 .dev-note p { font-size: .74rem; color: var(--muted); margin-top: 2px; }
 .dev-note code { font-size: .7rem; background: var(--surface-3); padding: 1px 5px; border-radius: 5px; }
 
+.feedback-panel {
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.feedback-panel[hidden] { display: none; }
+.feedback-panel textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-family: inherit;
+  font-size: .84rem;
+  line-height: 1.5;
+  color: var(--ink);
+  outline: 0;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.feedback-panel textarea:focus { border-color: var(--brand); box-shadow: var(--ring); }
+.feedback-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
 .danger-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .danger-card .btn { flex: none; }
 

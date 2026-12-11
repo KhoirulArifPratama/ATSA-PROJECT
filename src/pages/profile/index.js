@@ -36,7 +36,7 @@ function syncProfile(root) {
   const hasUrl = Boolean(config.baseUrl);
   const connected = hasUrl && !config.mock;
   const mode = connected
-    ? "Siap digunakan"
+    ? "Sistem aktif"
     : config.mock
       ? "Mode demo"
       : "Belum terhubung";
@@ -119,10 +119,16 @@ const profilePage = {
           </div>
           <div class="setting-row">
             <div class="setting-text">
-              <b>Bagikan aplikasi</b>
-              <small>Ajak teman ikut memilah sampah dengan benar.</small>
+              <b>Umpan balik & saran</b>
+              <small>Bantu kami membuat ATSA lebih baik.</small>
             </div>
-            <button class="btn btn-soft btn-sm" id="share-app" style="width:auto;min-height:40px;padding:8px 14px;">${icon("share")}Bagikan</button>
+            <button class="btn btn-soft btn-sm" id="feedback-toggle" style="width:auto;min-height:40px;padding:8px 14px;">${icon("share")}Beri masukan</button>
+          </div>
+          <div class="feedback-panel" id="feedback-panel" hidden>
+            <textarea id="feedback-text" rows="3" maxlength="600" placeholder="Tulis masukan atau saran Anda untuk ATSA…"></textarea>
+            <div class="feedback-actions">
+              <button class="btn btn-soft btn-sm" id="feedback-send">Kirim</button>
+            </div>
           </div>
         </div>
 
@@ -165,20 +171,43 @@ const profilePage = {
       if (next) haptic(14);
     });
 
-    /* ---------- Bagikan aplikasi ---------- */
-    $("#share-app", root).addEventListener("click", async () => {
-      const shareData = {
-        title: appInfo.name,
-        text: "Coba ATSA — bantu pilah sampah dari satu foto.",
-        url: window.location.origin + window.location.pathname,
-      };
+    /* ---------- Umpan balik & saran ---------- */
+    const feedbackToggle = $("#feedback-toggle", root);
+    const feedbackPanel = $("#feedback-panel", root);
+    feedbackToggle.addEventListener("click", () => {
+      const willShow = feedbackPanel.hasAttribute("hidden");
+      if (willShow) {
+        feedbackPanel.removeAttribute("hidden");
+        $("#feedback-text", root)?.focus();
+      } else {
+        feedbackPanel.setAttribute("hidden", "");
+      }
+    });
+
+    $("#feedback-send", root).addEventListener("click", async () => {
+      const field = $("#feedback-text", root);
+      const message = (field?.value || "").trim();
+      if (!message) {
+        toast("Tulis dulu masukan atau saran Anda.", "error");
+        return;
+      }
+
+      const text =
+        `Umpan balik ATSA v${appInfo.version}\n\n${message}\n\n` +
+        `— dikirim dari ${window.location.origin}`;
+
       try {
         if (navigator.share) {
-          await navigator.share(shareData);
+          await navigator.share({ title: "Umpan balik ATSA", text });
+          toast("Terima kasih atas masukan Anda!");
         } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(shareData.url);
-          toast("Tautan aplikasi disalin.");
+          await navigator.clipboard.writeText(text);
+          toast("Masukan disalin. Terima kasih!");
+        } else {
+          toast("Terima kasih atas masukan Anda!");
         }
+        if (field) field.value = "";
+        feedbackPanel.setAttribute("hidden", "");
       } catch {
         /* dibatalkan pengguna */
       }
