@@ -264,12 +264,13 @@ def main() -> None:
         "dataset": (
             "NeoAivara/Waste_Classification_data + "
             "RandyHuynh5815/TACO-Waste-Recognition + "
-            "clip-benchmark/wds_voc2007 + HengJi/human_faces (Hugging Face)"
+            "clip-benchmark/wds_voc2007 + HengJi/human_faces + "
+            "edwinpalegre/trashnet_enhanced (Hugging Face)"
         ),
         "license_note": (
             "Dilatih untuk keperluan akademik. Dataset berasal dari "
-            "Garbage Classification Dataset, TACO, Pascal VOC, dan data "
-            "wajah publik; cek lisensi sumber sebelum penggunaan komersial."
+            "Garbage Classification Dataset, TACO, Pascal VOC, TrashNet, dan "
+            "data wajah publik; cek lisensi sumber sebelum penggunaan komersial."
         ),
         "created_at": time.strftime("%Y-%m-%d"),
         "training": {

@@ -12,7 +12,7 @@ gamifikasi, dan mode demo.
 - 10 layar: Beranda, Pilih Sumber, Kamera, Pratinjau, Memuat, Hasil,
   AI Kurang Yakin, Panduan, Riwayat, Profil.
 - Klasifikasi foto lewat backend (`POST /api/classify`) dengan model
-  MobileNetV3 (ONNX Runtime, akurasi test 92,02% untuk 7 kelas).
+  MobileNetV3 (ONNX Runtime, akurasi test 89,99% untuk 7 kelas).
 - Deteksi "bukan sampah": foto orang, hewan, atau benda lain dikenali
   dan tidak dihitung sebagai pindaian/riwayat.
 - Riwayat, poin, level, dan streak.
@@ -79,9 +79,9 @@ npm install
 npm run dev
 ```
 
-Buka <http://localhost:5173>. Di **Profil → Uji koneksi** harus muncul
-"Backend merespons dalam … ms". Kalau masih "mode demo", klik **Reset**
-di Pengaturan pengembang lalu refresh.
+Buka <http://localhost:5173>. Backend dianggap terhubung bila
+`VITE_API_BASE_URL` terisi dan `VITE_USE_MOCK=false`. Status koneksi
+layanan tampil di halaman **Pengaturan**.
 
 ### 3. Docker (opsional)
 
@@ -142,8 +142,8 @@ Ikuti [`DEPLOYMENT.md`](DEPLOYMENT.md). Ringkasnya:
 ## Catatan
 
 - **Model AI asli**: MobileNetV3-Small (ONNX Runtime, input 160×160) yang
-  dilatih pada 12.608 gambar sampah publik + contoh non-sampah. Akurasi
-  test **92,02%** (1.253 gambar, 7 kelas termasuk `bukan_sampah`).
+  dilatih pada 13.345 gambar sampah publik + contoh non-sampah. Akurasi
+  test **89,99%** (1.329 gambar, 7 kelas termasuk `bukan_sampah`).
   Detail di [`backend/model/README.md`](backend/model/README.md).
 - Jika berkas model tidak ada, backend otomatis memakai classifier demo
   (nama berkas + hash gambar) supaya aplikasi tetap jalan. Cek

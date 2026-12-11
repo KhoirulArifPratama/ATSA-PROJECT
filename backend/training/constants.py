@@ -130,6 +130,18 @@ VOC_EXCLUDED_CLASSES = {"bottle"}
 # Wajah manusia (foto close-up) sebagai negatif tambahan.
 FACES_DATASET = "HengJi/human_faces"
 
+# TrashNet enhanced (real-world waste photos, 7 classes).
+TRASHNET_DATASET = "edwinpalegre/trashnet_enhanced"
+TRASHNET_LABEL_MAP = {
+    "biodegradable": "organik",
+    "cardboard": "kertas",
+    "glass": "kaca",
+    "metal": "logam",
+    "paper": "kertas",
+    "plastic": "plastik",
+    # "trash" sengaja dilewati (campuran ambigu).
+}
+
 
 def map_taco_category(name: str, supercategory: str = "") -> str | None:
     """Petakan kategori TACO ke kelas ATSA. None = tidak dipakai."""

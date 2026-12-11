@@ -1,13 +1,8 @@
-import {
-  getApiConfig,
-  resetApiConfig,
-  updateApiConfig,
-} from "@/config/api.config";
+import { getApiConfig } from "@/config/api.config";
 import { $, escapeHtml } from "@/core/dom";
 import { navigate } from "@/core/navigation";
 import { clearScanFile, setLastResult } from "@/core/scan-state";
 import { appInfo } from "@/data/app.data";
-import { checkHealth } from "@/services/classification.service";
 import { clearRemoteData, resetDeviceId } from "@/services/device.service";
 import {
   clearHistory,
@@ -41,25 +36,23 @@ function syncProfile(root) {
   const hasUrl = Boolean(config.baseUrl);
   const connected = hasUrl && !config.mock;
   const mode = connected
-    ? "Backend terhubung"
+    ? "Siap digunakan"
     : config.mock
       ? "Mode demo"
       : "Belum terhubung";
 
   $("#ai-mode", root).textContent = mode;
-  $("#ai-endpoint", root).textContent = hasUrl
-    ? config.baseUrl
-    : "Belum terhubung ke backend";
+  $("#ai-endpoint", root).textContent = connected
+    ? "Layanan klasifikasi aktif"
+    : config.mock
+      ? "Menggunakan contoh hasil"
+      : "Menunggu koneksi layanan";
   $("#ai-desc", root).textContent = connected
-    ? "Foto akan dikirim ke API klasifikasi. Pastikan server dan model AI sudah berjalan."
-    : hasUrl
-      ? "Alamat backend sudah diisi, tetapi mode demo masih aktif. Matikan mode demo untuk mencoba API."
-      : "Hasil klasifikasi masih contoh. Masukkan alamat backend lalu matikan mode demo saat API siap.";
+    ? "Foto dipakai untuk mengenali jenis sampah dan memberi saran pemilahan."
+    : "Aplikasi masih menampilkan contoh hasil. Coba lagi saat koneksi layanan tersedia.";
   $("#ai-dot", root).className =
     `status-dot ${connected ? "online" : config.mock ? "" : "offline"}`.trim();
 
-  $("#mock-switch", root).setAttribute("aria-checked", String(Boolean(config.mock)));
-  $("#base-url", root).value = config.baseUrl || "";
   $("#app-version", root).textContent = appInfo.version;
 }
 
@@ -110,41 +103,28 @@ const profilePage = {
             <span class="status-dot" id="ai-dot"></span>
             <div>
               <b id="ai-mode">Mode demo</b>
-              <small id="ai-endpoint">Belum terhubung ke backend</small>
+              <small id="ai-endpoint">Menunggu koneksi layanan</small>
             </div>
           </div>
-          <p id="ai-desc">Hasil klasifikasi masih contoh. Aktifkan backend di pengaturan pengembang saat API sudah siap.</p>
-          <button class="btn btn-soft btn-sm" id="test-ai">${icon("refresh")}Uji koneksi</button>
+          <p id="ai-desc">Aplikasi masih menampilkan contoh hasil. Coba lagi saat koneksi layanan tersedia.</p>
         </div>
 
-        <details class="card dev-card" id="dev-card">
-          <summary>
-            <span>${icon("settings")}Pengaturan pengembang</span>
-            ${icon("chevron-right", "chev")}
-          </summary>
-          <div class="dev-body">
-            <div class="setting-row setting-row-tight">
-              <div class="setting-text">
-                <b>Mode demo</b>
-                <small>Hasil palsu, tidak memanggil server</small>
-              </div>
-              <button class="switch" id="mock-switch" role="switch" aria-checked="true" aria-label="Mode demo"></button>
+        <div class="card settings-card">
+          <div class="setting-row">
+            <div class="setting-text">
+              <b>Privasi</b>
+              <small>Foto hanya dipakai untuk klasifikasi dan tidak disimpan di server.</small>
             </div>
-            <label class="field">
-              <span>Alamat backend</span>
-              <input id="base-url" placeholder="https://api.atsa.id" spellcheck="false" autocomplete="off">
-              <small>Kosongkan untuk tetap memakai mode demo.</small>
-            </label>
-            <div class="dev-actions">
-              <button class="btn btn-soft btn-sm" id="save-api">Simpan</button>
-              <button class="btn btn-ghost btn-sm" id="reset-api">Reset</button>
-            </div>
-            <div class="dev-note">
-              <b>Simulasi untuk demo</b>
-              <p>Tambahkan <code>?demo=low</code>, <code>?demo=error</code>, atau <code>?demo=plastik</code> di URL.</p>
-            </div>
+            <span class="head-emblem" style="width:40px;height:40px;border-radius:12px;flex:none;">${icon("leaf")}</span>
           </div>
-        </details>
+          <div class="setting-row">
+            <div class="setting-text">
+              <b>Bagikan aplikasi</b>
+              <small>Ajak teman ikut memilah sampah dengan benar.</small>
+            </div>
+            <button class="btn btn-soft btn-sm" id="share-app" style="width:auto;min-height:40px;padding:8px 14px;">${icon("share")}Bagikan</button>
+          </div>
+        </div>
 
         <div class="card danger-card">
           <div class="setting-text">
@@ -185,51 +165,22 @@ const profilePage = {
       if (next) haptic(14);
     });
 
-    /* ---------- Mode demo ---------- */
-    $("#mock-switch", root).addEventListener("click", () => {
-      const config = getApiConfig();
-      const next = !config.mock;
-      if (!next && !config.baseUrl) {
-        toast("Isi alamat backend dulu sebelum mematikan mode demo.", "error");
-        return;
-      }
-      updateApiConfig({ mock: next });
-      syncProfile(root);
-      toast(next ? "Mode demo aktif." : "Mode demo dimatikan. Foto akan dikirim ke backend.");
-    });
-
-    /* ---------- Alamat backend ---------- */
-    $("#save-api", root).addEventListener("click", () => {
-      const baseUrl = $("#base-url", root).value.trim().replace(/\/+$/, "");
-      updateApiConfig({ baseUrl });
-      syncProfile(root);
-      toast(baseUrl ? "Alamat backend disimpan." : "Alamat backend dikosongkan.");
-    });
-
-    $("#reset-api", root).addEventListener("click", () => {
-      resetApiConfig();
-      syncProfile(root);
-      toast("Pengaturan API direset ke awal.");
-    });
-
-    /* ---------- Uji koneksi ---------- */
-    $("#test-ai", root).addEventListener("click", async () => {
-      const button = $("#test-ai", root);
-      const original = button.innerHTML;
-      button.disabled = true;
-      button.textContent = "Menguji…";
+    /* ---------- Bagikan aplikasi ---------- */
+    $("#share-app", root).addEventListener("click", async () => {
+      const shareData = {
+        title: appInfo.name,
+        text: "Coba ATSA — bantu pilah sampah dari satu foto.",
+        url: window.location.origin + window.location.pathname,
+      };
       try {
-        const result = await checkHealth();
-        if (result.mock) {
-          toast("Masih mode demo. Isi alamat backend untuk uji koneksi.");
-        } else {
-          toast(`Backend merespons dalam ${result.ms} ms.`);
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(shareData.url);
+          toast("Tautan aplikasi disalin.");
         }
-      } catch (error) {
-        toast(error?.message || "Koneksi ke backend gagal.", "error");
-      } finally {
-        button.disabled = false;
-        button.innerHTML = original;
+      } catch {
+        /* dibatalkan pengguna */
       }
     });
 

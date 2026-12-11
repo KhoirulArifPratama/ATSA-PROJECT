@@ -8,11 +8,25 @@ import { dailyIndex } from "@/utils/date";
 import { historyItem } from "@/ui/components";
 import { icon } from "@/ui/icons";
 
+function jakartaHour(date = new Date()) {
+  const value = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta",
+    hour: "numeric",
+    hourCycle: "h23",
+  }).format(date);
+  const hour = Number(value);
+  return Number.isFinite(hour) ? hour : date.getHours();
+}
+
 function greetingForHour(hour) {
   if (hour < 11) return "Selamat pagi";
   if (hour < 15) return "Selamat siang";
   if (hour < 18) return "Selamat sore";
   return "Selamat malam";
+}
+
+function currentGreeting() {
+  return greetingForHour(jakartaHour());
 }
 
 function categoryTile(id) {
@@ -34,7 +48,7 @@ const homePage = {
   render() {
     const recent = getHistory().slice(0, 3);
     const tip = dailyTips[dailyIndex(dailyTips.length)];
-    const greeting = greetingForHour(new Date().getHours());
+    const greeting = currentGreeting();
 
     return `
       <section class="screen tab on" data-screen="home" aria-label="Beranda">
@@ -94,11 +108,14 @@ const homePage = {
   mount(ctx) {
     haptic(12);
 
-    /* Sapaan bisa berubah jika halaman dibuka lama; perbarui saat mount. */
+    /* Sapaan mengikuti jam WIB dan diperbarui berkala. */
     const greet = $("#greet", ctx.root);
-    if (greet) {
-      greet.textContent = `${greetingForHour(new Date().getHours())}, ${displayName()}`;
-    }
+    const syncGreeting = () => {
+      if (greet) greet.textContent = `${currentGreeting()}, ${displayName()}`;
+    };
+    syncGreeting();
+    const timer = window.setInterval(syncGreeting, 60_000);
+    ctx.onCleanup(() => window.clearInterval(timer));
   },
 };
 

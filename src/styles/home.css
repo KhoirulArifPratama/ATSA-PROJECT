@@ -284,3 +284,14 @@
 .screen[data-screen="home"].on > *:nth-child(7) { animation-delay: .24s; }
 .screen[data-screen="home"].on > *:nth-child(8) { animation-delay: .28s; }
 .screen[data-screen="home"].on > *:nth-child(9) { animation-delay: .32s; }
+
+#recent-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+#recent-wrap .section-head {
+  margin-top: 0;
+  margin-bottom: 2px;
+}

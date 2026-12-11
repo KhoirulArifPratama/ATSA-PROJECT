@@ -1,11 +1,11 @@
-"""Siapkan dataset latih ATSA dari beberapa sumber.
+﻿"""Siapkan dataset latih ATSA dari beberapa sumber.
 
 Sumber data:
 1. ``base``     : NeoAivara/Waste_Classification_data (6 kategori sampah).
-2. ``taco``     : RandyHuynh5815/TACO-Waste-Recognition — foto sampah di
+2. ``taco``     : RandyHuynh5815/TACO-Waste-Recognition â€” foto sampah di
                   dunia nyata (berserakan, di jalan, di tong) beserta
                   anotasi. Dipakai sebagai crop objek + foto scene utuh.
-3. ``voc``      : Pascal VOC 2007 — orang, hewan, kendaraan, dan benda
+3. ``voc``      : Pascal VOC 2007 â€” orang, hewan, kendaraan, dan benda
                   sehari-hari sebagai contoh "bukan sampah".
 4. ``faces``    : foto wajah manusia sebagai contoh "bukan sampah".
 5. ``textile``  : contoh pakaian/sepatu dari dataset dasar (benda utuh,
@@ -53,6 +53,8 @@ from constants import (  # noqa: E402
     FACES_DATASET,
     NON_WASTE_CLASS,
     TACO_DATASET,
+    TRASHNET_DATASET,
+    TRASHNET_LABEL_MAP,
     VOC_DATASET,
     VOC_EXCLUDED_CLASSES,
     WASTE_CLASSES,
@@ -295,7 +297,7 @@ def download_taco_images(
 ) -> dict[str, Path]:
     """Unduh gambar TACO via URL 640px (Flickr) atau Hugging Face.
 
-    Versi 640px jauh lebih kecil (±80 KB vs ±1,2 MB) sehingga lebih cepat
+    Versi 640px jauh lebih kecil (Â±80 KB vs Â±1,2 MB) sehingga lebih cepat
     dan cukup untuk input model 160-224 px.
     """
     import urllib.parse
@@ -670,6 +672,200 @@ def prepare_textile_negatives(
 
 
 # ---------------------------------------------------------------------------
+# Sumber 6: TrashNet enhanced (sampah real-world tambahan)
+# ---------------------------------------------------------------------------
+def prepare_trashnet(
+    out_dir: Path,
+    rng: random.Random,
+    size: int,
+    limit_per_class: int,
+) -> dict:
+    from datasets import load_dataset
+
+    print(f"Memuat dataset sampah tambahan {TRASHNET_DATASET} ...")
+    dataset = load_dataset(TRASHNET_DATASET, split="train")
+    names = dataset.features["label"].names
+    print("Label sumber:", names)
+
+    by_class: dict[str, list[int]] = defaultdict(list)
+    skipped = Counter()
+    for index, label_id in enumerate(tqdm(dataset["label"], desc="Membaca label trashnet")):
+        source_label = names[label_id]
+        target = TRASHNET_LABEL_MAP.get(source_label)
+        if target is None:
+            skipped[source_label] += 1
+            continue
+        by_class[target].append(index)
+
+    print("Dibuang:", dict(skipped))
+
+    items: list[dict] = []
+    for class_name, indices in sorted(by_class.items()):
+        picked = indices
+        if limit_per_class and len(picked) > limit_per_class:
+            picked = rng.sample(picked, limit_per_class)
+        for index in picked:
+            items.append(
+                {
+                    "key": f"trashnet_{index:06d}",
+                    "class": class_name,
+                    "index": index,
+                }
+            )
+
+    def save_one(item: dict, target: Path) -> None:
+        image = dataset[item["index"]]["image"]
+        save_jpeg(image, target, size)
+
+    summary = emit_items(items, out_dir, rng, "trashnet", save_one)
+    log_summary("trashnet", summary)
+    return {
+        "dataset": TRASHNET_DATASET,
+        "limit_per_class": limit_per_class,
+        "summary": summary,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Sumber 7: TACO tambahan (gambar yang belum dipakai)
+# ---------------------------------------------------------------------------
+def prepare_taco_more(
+    out_dir: Path,
+    cache_dir: Path,
+    rng: random.Random,
+    size: int,
+    max_images: int,
+    crops_per_image: int,
+) -> dict:
+    from huggingface_hub import hf_hub_download
+
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Mengunduh anotasi TACO {TACO_DATASET} (tambah) ...")
+    annotations_path = Path(
+        hf_hub_download(
+            repo_id=TACO_DATASET,
+            filename="annotations.json",
+            repo_type="dataset",
+            cache_dir=str(cache_dir),
+        )
+    )
+    data = json.loads(annotations_path.read_text(encoding="utf-8"))
+
+    categories = {item["id"]: item for item in data.get("categories", [])}
+    images = {item["id"]: item for item in data.get("images", [])}
+
+    anns_by_image: dict[int, list[dict]] = defaultdict(list)
+    for ann in data.get("annotations", []):
+        category = categories.get(ann.get("category_id"))
+        if category is None:
+            continue
+        mapped = map_taco_category(
+            category.get("name", ""), category.get("supercategory", "")
+        )
+        if mapped is None:
+            continue
+        bbox = ann.get("bbox") or []
+        if len(bbox) != 4:
+            continue
+        bbox_w, bbox_h = float(bbox[2]), float(bbox[3])
+        image = images.get(ann.get("image_id"))
+        if image is None:
+            continue
+        image_area = max(1.0, float(image.get("width", 1)) * float(image.get("height", 1)))
+        if bbox_w < 32 or bbox_h < 32:
+            continue
+        if (bbox_w * bbox_h) / image_area < 0.004:
+            continue
+        anns_by_image[ann["image_id"]].append(
+            {"bbox": bbox, "class": mapped, "id": ann.get("id")}
+        )
+
+    # Lewati gambar yang sudah pernah dipakai (ada file taco_scene_<id> atau taco_<id>_*)
+    used_ids = set()
+    for split in ("train", "val", "test"):
+        for class_name in CLASSES:
+            folder = out_dir / split / class_name
+            if not folder.is_dir():
+                continue
+            for f in folder.glob("taco_*_*.jpg"):
+                parts = f.stem.split("_")
+                # taco_scene_00001 or taco_00001_123
+                if len(parts) >= 3 and parts[1] == "scene":
+                    try:
+                        used_ids.add(int(parts[2]))
+                    except ValueError:
+                        pass
+                elif len(parts) >= 3:
+                    try:
+                        used_ids.add(int(parts[1]))
+                    except ValueError:
+                        pass
+
+    usable_ids = sorted([i for i in anns_by_image if i not in used_ids])
+    print(f"Gambar TACO belum dipakai: {len(usable_ids)} (sudah dipakai: {len(used_ids)})")
+    if max_images and len(usable_ids) > max_images:
+        usable_ids = rng.sample(usable_ids, max_images)
+
+    items: list[dict] = []
+    for image_id in usable_ids:
+        image_info = images[image_id]
+        file_name = image_info["file_name"]
+        anns = anns_by_image[image_id]
+
+        area_by_class: dict[str, float] = defaultdict(float)
+        for ann in anns:
+            area_by_class[ann["class"]] += float(ann["bbox"][2]) * float(ann["bbox"][3])
+        dominant = max(area_by_class, key=area_by_class.get)
+        items.append(
+            {
+                "key": f"taco_scene_{image_id:05d}",
+                "class": dominant,
+                "file_name": file_name,
+                "bbox": None,
+                "image_id": image_id,
+            }
+        )
+
+        anns_sorted = sorted(
+            anns, key=lambda a: float(a["bbox"][2]) * float(a["bbox"][3]), reverse=True
+        )
+        for ann in anns_sorted[:crops_per_image]:
+            items.append(
+                {
+                    "key": f"taco_{image_id:05d}_{ann['id']}",
+                    "class": ann["class"],
+                    "file_name": file_name,
+                    "bbox": ann["bbox"],
+                    "image_id": image_id,
+                }
+            )
+
+    needed_files = sorted({item["file_name"] for item in items})
+    file_to_meta = {meta["file_name"]: meta for meta in images.values()}
+    image_metas = [file_to_meta[name] for name in needed_files if name in file_to_meta]
+    print(f"Mengunduh {len(image_metas)} gambar TACO tambahan ...")
+    local_paths = download_taco_images(image_metas, cache_dir)
+
+    def save_one(item: dict, target: Path) -> None:
+        path = local_paths.get(item["file_name"])
+        if path is None:
+            raise FileNotFoundError(item["file_name"])
+        with Image.open(path) as probe:
+            image = probe.convert("RGB")
+        if item["bbox"] is not None:
+            image = crop_with_padding(image, item["bbox"])
+        save_jpeg(image, target, size)
+
+    summary = emit_items(items, out_dir, rng, "taco_more", save_one)
+    log_summary("taco_more", summary)
+    return {
+        "dataset": TACO_DATASET,
+        "images_used": len(usable_ids),
+        "summary": summary,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 def main() -> None:
@@ -688,22 +884,27 @@ def main() -> None:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--taco-max-images", type=int, default=800)
     parser.add_argument("--taco-crops-per-image", type=int, default=6)
+    parser.add_argument("--taco-more-max-images", type=int, default=700)
     parser.add_argument("--voc-limit", type=int, default=2000)
     parser.add_argument("--voc-shards", type=int, default=4)
     parser.add_argument("--faces-limit", type=int, default=120)
     parser.add_argument("--textile-negatives", type=int, default=1200)
+    parser.add_argument("--trashnet-limit-per-class", type=int, default=700)
     args = parser.parse_args()
 
     out_dir = Path(args.out).resolve()
     cache_dir = Path(args.cache).resolve()
 
+    known = {"base", "taco", "voc", "faces", "textile", "trashnet", "taco_more"}
     if args.sources.strip().lower() == "all":
         requested = ["base", "taco", "voc", "faces", "textile"]
+    elif args.sources.strip().lower() == "all_plus":
+        requested = ["base", "taco", "voc", "faces", "textile", "trashnet", "taco_more"]
     else:
         requested = [
             part.strip().lower() for part in args.sources.split(",") if part.strip()
         ]
-    unknown = set(requested) - {"base", "taco", "voc", "faces", "textile"}
+    unknown = set(requested) - known
     if unknown:
         raise SystemExit(f"Sumber tidak dikenal: {sorted(unknown)}")
 
@@ -763,6 +964,22 @@ def main() -> None:
                     args.size,
                     args.faces_limit,
                 )
+            elif source == "trashnet":
+                info = prepare_trashnet(
+                    out_dir,
+                    source_rng,
+                    args.size,
+                    args.trashnet_limit_per_class,
+                )
+            elif source == "taco_more":
+                info = prepare_taco_more(
+                    out_dir,
+                    cache_dir / "taco",
+                    source_rng,
+                    args.size,
+                    args.taco_more_max_images,
+                    args.taco_crops_per_image,
+                )
             else:
                 info = prepare_textile_negatives(
                     out_dir,
@@ -793,3 +1010,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+

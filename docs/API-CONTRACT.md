@@ -198,7 +198,8 @@ Header `X-Device-Id` wajib. Menghapus seluruh scan + statistik perangkat.
 
 ## 5. `GET /api/health`
 
-Tidak butuh device id. Dipakai tombol "Uji koneksi".
+Tidak butuh device id. Dipakai untuk memeriksa status layanan dan
+kesiapan model (`model_ready`).
 
 ```json
 {
