@@ -115,10 +115,13 @@ const cameraPage = {
         return;
       }
 
+      /* Getar tepat saat tombol ditekan — harus sinkron di dalam gesture
+         agar haptic iOS ikut terpicu (bukan setelah await capture()). */
+      haptic([15, 45, 20]);
+
       shutter.disabled = true;
       try {
         const file = await controller.capture();
-        haptic([12, 40, 18]);
         await acceptFile(file);
       } catch (error) {
         toast(error?.message || "Gagal mengambil foto. Coba lagi.", "error");

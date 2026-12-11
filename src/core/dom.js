@@ -52,7 +52,8 @@ function ensureIosHaptic() {
     return iosHapticLabel;
   }
   /* iOS Safari tidak punya Vibration API. Men-toggle sebuah
-     <input type="checkbox" switch> lewat <label> memicu haptic tick. */
+     <input type="checkbox" switch> lewat <label> memicu haptic tick.
+     Elemen harus berada di viewport agar Safari benar-benar merendernya. */
   const input = document.createElement("input");
   input.type = "checkbox";
   input.id = "atsa-haptic-input";
@@ -60,17 +61,27 @@ function ensureIosHaptic() {
   input.setAttribute("aria-hidden", "true");
   input.tabIndex = -1;
   input.style.cssText =
-    "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1;";
+    "position:fixed;top:0;left:0;width:2px;height:2px;margin:0;padding:0;" +
+    "opacity:0.01;border:0;pointer-events:none;z-index:-1;";
 
   const label = document.createElement("label");
   label.htmlFor = "atsa-haptic-input";
   label.setAttribute("aria-hidden", "true");
-  label.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1;";
+  label.style.cssText =
+    "position:fixed;top:0;left:0;width:2px;height:2px;" +
+    "opacity:0.01;pointer-events:none;z-index:-1;";
   label.textContent = "haptic";
 
   document.body.append(input, label);
   iosHapticLabel = label;
   return label;
+}
+
+function patternDuration(pattern) {
+  if (Array.isArray(pattern)) {
+    return pattern.reduce((total, part) => total + (Number(part) || 0), 0);
+  }
+  return Number(pattern) || 0;
 }
 
 export function vibrate(pattern = 12) {
@@ -85,7 +96,17 @@ export function vibrate(pattern = 12) {
   /* 2) Fallback iOS (Safari/WebView tidak mendukung navigator.vibrate). */
   if (isIOS()) {
     try {
-      ensureIosHaptic()?.click();
+      const label = ensureIosHaptic();
+      if (!label) return;
+      label.click();
+      /* Pola getar lebih panjang -> tambah 1–2 tick agar terasa. */
+      const duration = patternDuration(pattern);
+      if (duration >= 40) {
+        setTimeout(() => label.click(), 60);
+      }
+      if (duration >= 80) {
+        setTimeout(() => label.click(), 140);
+      }
     } catch {
       /* ignore */
     }
