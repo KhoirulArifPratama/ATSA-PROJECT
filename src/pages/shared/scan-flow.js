@@ -55,6 +55,7 @@ export function showFailure(message, options = {}) {
     message: message || "Coba foto yang lebih jelas ya!",
     error: Boolean(options.error),
     notWaste: Boolean(options.notWaste),
+    suggestions: Array.isArray(options.suggestions) ? options.suggestions : [],
   });
   haptic([20, 60, 20]);
   return navigate("fail");
@@ -70,17 +71,25 @@ export function openRecord(record) {
 
 /**
  * Terima hasil klasifikasi mentah, validasi, simpan, lalu buka layar hasil.
- * @param {{ label: string, confidence: number, tips?: string }} result
+ * @param {{ label: string, confidence: number, tips?: string, status?: string, top?: {label:string,confidence:number}[] }} result
+ * @param {{ manual?: boolean }} [options] manual = user memilih sendiri dari saran
  */
-export function handleClassification(result) {
+export function handleClassification(result, options = {}) {
   /* Model bisa memvalidasi bahwa objek bukan sampah (orang/hewan/benda). */
   if (result.label === "bukan_sampah") {
+    /* Saran kategori sampah teratas, kalau ternyata ini sampah. */
+    const wasteSuggestions = (result.top || [])
+      .filter((item) => categories[item.label])
+      .slice(0, 3);
+
     if (result.confidence < 0.6) {
-      return showFailure("Coba foto yang lebih jelas ya!");
+      return showFailure("Coba foto yang lebih jelas ya!", {
+        suggestions: wasteSuggestions,
+      });
     }
     return showFailure(
       "Objek ini sepertinya bukan sampah. Arahkan kamera ke sampah yang ingin dipilah, ya.",
-      { title: "Bukan Sampah", notWaste: true },
+      { title: "Bukan Sampah", notWaste: true, suggestions: wasteSuggestions },
     );
   }
 
@@ -92,8 +101,20 @@ export function handleClassification(result) {
     );
   }
 
-  if (result.confidence < getMinConfidence()) {
-    return showFailure("Coba foto yang lebih jelas ya!");
+  /* Terima bila server bilang sukses ATAU keyakinan melewati ambang lokal.
+     (OR supaya tetap benar walau backend/frontend belum sinkron versi.) */
+  const accepted = options.manual
+    ? true
+    : result.status === "success" || result.confidence >= getMinConfidence();
+
+  if (!accepted) {
+    const suggestions = (result.top || [])
+      .filter((item) => categories[item.label])
+      .slice(0, 3);
+    return showFailure(
+      "Objeknya belum cukup jelas dikenali. Coba dekatkan kamera ke satu jenis sampah, atau pilih yang paling mendekati.",
+      { suggestions },
+    );
   }
 
   const record = {

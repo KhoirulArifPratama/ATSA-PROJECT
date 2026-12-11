@@ -52,6 +52,11 @@ function pickValue(raw, keys) {
   return undefined;
 }
 
+function normalizeLabel(value) {
+  const key = String(value ?? "").toLowerCase().trim().replace(/[\s-]+/g, "_");
+  return LABEL_ALIASES[key] ?? key;
+}
+
 function pickLabel(raw) {
   const value =
     pickValue(raw, ["label", "class", "className", "category", "prediction"]) ??
@@ -59,8 +64,33 @@ function pickLabel(raw) {
     pickValue(raw.data ?? {}, ["label", "class"]) ??
     "";
 
-  const key = String(value).toLowerCase().trim().replace(/[\s-]+/g, "_");
-  return LABEL_ALIASES[key] ?? key;
+  return normalizeLabel(value);
+}
+
+/** Status dari server: success / low_confidence / not_waste. */
+function pickStatus(raw) {
+  const value = pickValue(raw, ["status"]) ?? pickValue(raw.result ?? {}, ["status"]);
+  return typeof value === "string" ? value.toLowerCase() : "";
+}
+
+/** Saran kategori (top-N) untuk layar "AI kurang yakin". */
+function pickTopPredictions(raw) {
+  const value =
+    pickValue(raw, ["top_predictions", "topPredictions", "top"]) ??
+    pickValue(raw.result ?? {}, ["top_predictions", "topPredictions"]);
+
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const label = normalizeLabel(
+        pickValue(item, ["label", "class", "category", "prediction"]),
+      );
+      if (!label) return null;
+      return { label, confidence: pickConfidence(item) };
+    })
+    .filter(Boolean);
 }
 
 function pickConfidence(raw) {
@@ -100,6 +130,8 @@ export function normalizeResponse(raw) {
     label: pickLabel(raw),
     confidence: pickConfidence(raw),
     tips: pickTips(raw),
+    status: pickStatus(raw),
+    top: pickTopPredictions(raw),
     scanId:
       pickValue(raw, ["scan_id", "scanId", "id"]) ??
       pickValue(raw.result ?? {}, ["id"]) ??

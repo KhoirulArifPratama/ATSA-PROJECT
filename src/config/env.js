@@ -24,7 +24,7 @@ function readBoolean(value, fallback) {
 export const envConfig = Object.freeze({
   apiBaseUrl: readText(raw.VITE_API_BASE_URL, ""),
   useMock: readBoolean(raw.VITE_USE_MOCK, true),
-  minConfidence: clamp01(readNumber(raw.VITE_MIN_CONFIDENCE, 0.7)),
+  minConfidence: clamp01(readNumber(raw.VITE_MIN_CONFIDENCE, 0.55)),
   timeoutMs: Math.max(1000, readNumber(raw.VITE_API_TIMEOUT_MS, 15000)),
   endpoints: Object.freeze({
     classify: readText(raw.VITE_API_CLASSIFY_PATH, "/api/classify"),

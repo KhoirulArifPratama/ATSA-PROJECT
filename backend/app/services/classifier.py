@@ -73,6 +73,9 @@ MODEL_VERSION = str(METADATA.get("version", "1.0.0"))
 MODEL_FRAMEWORK = str(METADATA.get("framework", "heuristic"))
 MODEL_DESCRIPTION = str(METADATA.get("description", ""))
 
+# Rata-rata beberapa crop (TTA) saat inferensi. Matikan dengan MODEL_TTA=0.
+USE_TTA = os.getenv("MODEL_TTA", "1").strip().lower() not in {"0", "false", "off", "no"}
+
 # ------------------------------------------------------------------
 # Muat ONNX sekali saja (lazy).
 # ------------------------------------------------------------------
@@ -155,15 +158,18 @@ def _softmax(logits) -> list[float]:
 
 
 def _preprocess(image_bytes: bytes):
-    import numpy as np
+    """Tensor untuk satu tampilan (center crop) — dipertahankan untuk kompatibilitas."""
+    return _views(image_bytes, tta=False)[0]
 
+
+def _decode(image_bytes: bytes):
+    with Image.open(BytesIO(image_bytes)) as probe:
+        return probe.convert("RGB")
+
+
+def _resize_for_eval(image):
     image_size = int(METADATA.get("input_size", 224))
     resize_size = int(METADATA.get("resize_size", 256))
-    mean = np.asarray(METADATA.get("mean", _DEFAULT_METADATA["mean"]), dtype=np.float32)
-    std = np.asarray(METADATA.get("std", _DEFAULT_METADATA["std"]), dtype=np.float32)
-
-    with Image.open(BytesIO(image_bytes)) as probe:
-        image = probe.convert("RGB")
 
     width, height = image.size
     if width < height:
@@ -173,11 +179,25 @@ def _preprocess(image_bytes: bytes):
         new_height = resize_size
         new_width = max(resize_size, round(width * resize_size / height))
     # Samakan dengan transforms.Resize di training (bilinear + antialias).
-    image = image.resize((new_width, new_height), Image.Resampling.BILINEAR)
+    return image.resize((new_width, new_height), Image.Resampling.BILINEAR)
 
-    left = max(0, (new_width - image_size) // 2)
-    top = max(0, (new_height - image_size) // 2)
-    image = image.crop((left, top, left + image_size, top + image_size))
+
+def _crop_square(image, size: int, scale: float = 1.0, vertical: float = 0.5):
+    """Crop persegi `scale` × size di posisi tengah (vertikal bisa digeser)."""
+    crop = max(1, min(min(image.size), round(size * scale)))
+    width, height = image.size
+    left = max(0, (width - crop) // 2)
+    top = max(0, round((height - crop) * vertical))
+    return image.crop((left, top, left + crop, top + crop)).resize(
+        (size, size), Image.Resampling.BILINEAR
+    )
+
+
+def _to_tensor(image):
+    import numpy as np
+
+    mean = np.asarray(METADATA.get("mean", _DEFAULT_METADATA["mean"]), dtype=np.float32)
+    std = np.asarray(METADATA.get("std", _DEFAULT_METADATA["std"]), dtype=np.float32)
 
     array = np.asarray(image, dtype=np.float32) / 255.0
     array = (array - mean) / std
@@ -185,18 +205,48 @@ def _preprocess(image_bytes: bytes):
     return np.ascontiguousarray(array[None, ...], dtype=np.float32)
 
 
+def _views(image_bytes: bytes, tta: bool = True):
+    """Beberapa tampilan gambar untuk TTA.
+
+    Foto nyata sering tidak menempatkan sampah tepat di tengah (mis. dalam
+    tong). Rata-rata beberapa crop membuat hasil lebih stabil dan tidak
+    mudah "kurang yakin" hanya karena objek bergeser.
+    """
+    size = int(METADATA.get("input_size", 224))
+    image = _decode(image_bytes)
+    resized = _resize_for_eval(image)
+
+    center = _crop_square(resized, size)
+    if not tta:
+        return [_to_tensor(center)]
+
+    return [
+        _to_tensor(center),
+        _to_tensor(center.transpose(Image.FLIP_LEFT_RIGHT)),
+        _to_tensor(_crop_square(resized, size, 0.86)),
+        _to_tensor(_crop_square(resized, size, 0.86, vertical=0.25)),
+        _to_tensor(image.resize((size, size), Image.Resampling.BILINEAR)),
+    ]
+
+
 def _predict_model(image_bytes: bytes) -> Prediction:
+    import numpy as np
+
     session = _load_session()
     if session is None:
         raise RuntimeError(_session_error or "Model tidak tersedia.")
 
     classes = tuple(METADATA.get("classes") or LABEL_ORDER)
-    batch = _preprocess(image_bytes)
+    views = _views(image_bytes, tta=USE_TTA)
     input_name = session.get_inputs()[0].name
-    outputs = session.run(None, {input_name: batch})
-    logits = outputs[0][0]
 
-    probabilities = _softmax(logits)
+    total = None
+    for view in views:
+        logits = session.run(None, {input_name: view})[0][0]
+        probs = np.asarray(_softmax(logits), dtype=np.float64)
+        total = probs if total is None else total + probs
+    probabilities = (total / len(views)).tolist()
+
     ranked = sorted(
         zip(classes, probabilities), key=lambda item: item[1], reverse=True
     )

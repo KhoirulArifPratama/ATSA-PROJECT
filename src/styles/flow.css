@@ -527,3 +527,53 @@
   font-size: .66rem;
   font-weight: 800;
 }
+
+/* Saran kategori saat AI kurang yakin */
+.fail-suggest {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 4px;
+}
+.fail-suggest[hidden] { display: none; }
+.fail-suggest-title {
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: left;
+}
+.fail-suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fail-suggest-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px 8px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease, border-color .18s ease;
+}
+.fail-suggest-item:active { transform: scale(.97); }
+.fail-suggest-item .fail-suggest-ico {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+.fail-suggest-item .ic { width: 15px; height: 15px; }

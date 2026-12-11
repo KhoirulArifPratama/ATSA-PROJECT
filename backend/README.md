@@ -114,7 +114,7 @@ Lihat [`../DEPLOYMENT.md`](../DEPLOYMENT.md). Untuk Render, repo sudah punya
 | `DB_NAME` / `DB_USER` / `DB_PASSWORD` | atsa_db / postgres / — | Kredensial |
 | `DB_SSLMODE` | — | `require` untuk DB ber-SSL |
 | `CORS_ORIGINS` | localhost:5173, dll | Batasi saat produksi |
-| `MIN_CONFIDENCE` | 0.7 | Batas `low_confidence` |
+| `MIN_CONFIDENCE` | 0.55 | Batas `low_confidence` |
 | `MAX_UPLOAD_BYTES` | 15728640 | 15 MB |
 | `RATE_LIMIT_ENABLED` | true | Aktif/nonaktif |
 | `RATE_LIMIT_REQUESTS` | 60 | Per jendela |
@@ -123,6 +123,7 @@ Lihat [`../DEPLOYMENT.md`](../DEPLOYMENT.md). Untuk Render, repo sudah punya
 | `MODEL_DIR` | `model` | Folder model |
 | `MODEL_PATH` | `model/waste_classifier.onnx` | Berkas model ONNX |
 | `MODEL_METADATA_PATH` | `model/waste_classifier.json` | Metadata kelas & preprocessing |
+| `MODEL_TTA` | true | Rata-rata 5 crop saat inferensi (akurasi lebih stabil) |
 
 ## Model AI
 

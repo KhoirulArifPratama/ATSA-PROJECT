@@ -178,7 +178,7 @@ npm run preview                  # tes hasil build
 | `DB_SSLMODE` | tidak | — | Misal `require` untuk DB yang mewajibkan SSL |
 | `ENVIRONMENT` | tidak | development | `production` saat deploy |
 | `CORS_ORIGINS` | ya saat deploy | localhost:5173 | Domain frontend, pisah koma |
-| `MIN_CONFIDENCE` | tidak | 0.7 | Batas `low_confidence` |
+| `MIN_CONFIDENCE` | tidak | 0.55 | Batas `low_confidence` |
 | `MAX_UPLOAD_BYTES` | tidak | 15728640 | 15 MB |
 | `RATE_LIMIT_ENABLED` | tidak | true | Aktif/nonaktif |
 | `RATE_LIMIT_REQUESTS` | tidak | 60 | Jumlah request |
@@ -187,6 +187,7 @@ npm run preview                  # tes hasil build
 | `RUN_MIGRATIONS` / `RUN_SEED` | tidak | true | Khusus entrypoint Docker |
 | `MODEL_DIR` / `MODEL_PATH` | tidak | `model` / `model/waste_classifier.onnx` | Lokasi model ONNX |
 | `MODEL_METADATA_PATH` | tidak | `model/waste_classifier.json` | Metadata kelas & preprocessing |
+| `MODEL_TTA` | tidak | true | Rata-rata 5 crop saat inferensi (bisa `0` untuk latensi minimum) |
 
 \* Tidak wajib jika `DATABASE_URL` diisi.
 
@@ -196,7 +197,7 @@ npm run preview                  # tes hasil build
 |----------|--------|------------|
 | `VITE_API_BASE_URL` | `https://api.atsa.id` | URL backend, tanpa `/` di akhir |
 | `VITE_USE_MOCK` | `false` | `false` = pakai backend |
-| `VITE_MIN_CONFIDENCE` | `0.7` | Batas layar "AI kurang yakin" |
+| `VITE_MIN_CONFIDENCE` | `0.55` | Batas layar "AI kurang yakin" |
 | `VITE_API_TIMEOUT_MS` | `45000` | Naikkan untuk hosting cold start |
 
 ---

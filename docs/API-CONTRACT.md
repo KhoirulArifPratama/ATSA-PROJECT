@@ -265,7 +265,7 @@ Semua alamat berasal dari `.env` (lihat `.env.example`):
 ```env
 VITE_API_BASE_URL=http://localhost:8000
 VITE_USE_MOCK=false
-VITE_MIN_CONFIDENCE=0.7
+VITE_MIN_CONFIDENCE=0.55
 VITE_API_TIMEOUT_MS=15000
 VITE_API_CLASSIFY_PATH=/api/classify
 VITE_API_HEALTH_PATH=/api/health

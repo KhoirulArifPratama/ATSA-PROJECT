@@ -57,7 +57,9 @@ DB_PASSWORD = os.getenv("DB_PASSWORD", "")
 # Perilaku API
 # ------------------------------------------------------------
 # Di bawah nilai ini scan ditandai "low_confidence".
-MIN_CONFIDENCE = _read_float("MIN_CONFIDENCE", 0.7)
+# 0,55 dipilih dari studi ambang pada 1.329 gambar uji: menerima ±89% foto
+# dengan akurasi ±95%; ambang 0,70 menolak ±21% foto yang sebenarnya benar.
+MIN_CONFIDENCE = _read_float("MIN_CONFIDENCE", 0.55)
 
 # Batas unggah foto (frontend membatasi 15 MB).
 MAX_UPLOAD_BYTES = _read_int("MAX_UPLOAD_BYTES", 15 * 1024 * 1024)

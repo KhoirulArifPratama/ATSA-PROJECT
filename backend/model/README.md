@@ -15,8 +15,9 @@ Catatan: kuantisasi int8 pernah dicoba namun akurasinya jatuh drastis
 ## Hasil evaluasi
 
 - Akurasi test: **89,99%** — 1.329 gambar (split 80/10/10: 10.668 / 1.348 / 1.329).
+- Akurasi dengan **TTA 5 crop**: **91,05%** (dipakai saat inferensi).
 - Model terbaik: epoch 6 dari 8, val accuracy 90,58%.
-- Latensi inference CPU: ±3–5 ms per gambar (setelah model dimuat).
+- Latensi inference CPU: ±3–5 ms per crop; ±25 ms per gambar dengan TTA.
 - Waktu latih CPU: ±1,5 jam (8 epoch, Ryzen 3 7320U, 8 thread).
 
 | Kelas | Precision | Recall | F1 | Support |
@@ -40,6 +41,27 @@ Catatan penting:
   logam → plastik. Wajar karena bentuk dan warna kemasan bisa mirip.
 - Dataset TACO dibagi per item (scene/crop), bukan per `image_id`, sehingga
   ada potensi kebocoran antar-split. Akurasi test bisa sedikit optimistis.
+
+## Ambang keyakinan (`MIN_CONFIDENCE`)
+
+Model tidak selalu menghasilkan probabilitas tinggi walau prediksinya benar.
+Pada 1.329 gambar uji (tanpa TTA), **21,3%** foto yang benar tetap bernilai
+di bawah 0,70 — terutama plastik (44%) dan logam (34%). Ambang 0,70 karena
+itu terlalu ketat dan memunculkan "AI kurang yakin" berlebihan.
+
+| Aturan | Foto diterima | Akurasi yang diterima |
+|--------|---------------|-----------------------|
+| top-1 ≥ 0,70 | 78,7% | 96,75% |
+| top-1 ≥ 0,60 | 86,2% | 95,03% |
+| **top-1 ≥ 0,55** | **89,3%** | **93,85%** |
+| top-1 ≥ 0,50 | 92,1% | 93,38% |
+
+Dengan TTA 5 crop pada ambang **0,55**: 88,1% foto diterima dengan akurasi
+**94,96%**. Nilai ini yang dipakai (`MIN_CONFIDENCE=0.55`). Foto yang tetap
+di bawah ambang tidak langsung ditolak: aplikasi menampilkan 3 kategori
+teratas sebagai saran yang bisa dipilih pengguna.
+
+TTA bisa dimatikan lewat `MODEL_TTA=0` bila ingin latensi minimum.
 
 ## Kelas
 
